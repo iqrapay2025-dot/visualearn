@@ -75,6 +75,8 @@
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
   padding: clamp(14px, 2.5vw, 26px);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .form {

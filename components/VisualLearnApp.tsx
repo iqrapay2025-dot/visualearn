@@ -434,7 +434,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
 
       <section className={styles.workspace} aria-label="Lesson note input">
         <form onSubmit={handleMakeCards} className={styles.form}>
-          <div className={styles.selectors}>
+          <div className={styles.selectors} data-tour="studio-selectors">
             <CustomSelect
               id="studio-level"
               label="Class level"
@@ -454,7 +454,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
             />
           </div>
 
-          <label className={styles.field}>
+          <label className={styles.field} data-tour="studio-note">
             <span className={styles.labelText}>Lesson note</span>
             <textarea
               value={note}
@@ -486,7 +486,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
             </div>
           )}
 
-          <div className={styles.actionRow}>
+          <div className={styles.actionRow} data-tour="studio-actions">
             <button
               type="submit"
               disabled={loading || outlineLoading}
@@ -531,17 +531,19 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
             </button>
           </div>
 
-          <TemplatePicker
-            selectedId={selectedTemplateId}
-            customTemplates={customTemplates}
-            onSelect={setSelectedTemplateId}
-            onSaveCustom={(tpl) => {
-              const updated = saveCustomTemplate(tpl);
-              setCustomTemplates(updated);
-              showInfoToast(`Saved "${tpl.name}" in your browser.`);
-            }}
-            onError={setErrorMsg}
-          />
+          <div data-tour="studio-template">
+            <TemplatePicker
+              selectedId={selectedTemplateId}
+              customTemplates={customTemplates}
+              onSelect={setSelectedTemplateId}
+              onSaveCustom={(tpl) => {
+                const updated = saveCustomTemplate(tpl);
+                setCustomTemplates(updated);
+                showInfoToast(`Saved "${tpl.name}" in your browser.`);
+              }}
+              onError={setErrorMsg}
+            />
+          </div>
 
           {showUploads && (
             <UploadBox
@@ -603,7 +605,11 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
       )}
 
       {cards.length > 0 && (
-        <section className={styles.results} aria-labelledby="cards-heading">
+        <section
+          className={styles.results}
+          aria-labelledby="cards-heading"
+          data-tour="studio-results"
+        >
           {cardLowPointNotice && (
             <div className={styles.lowPointNotice} role="status">
               {cardLowPointNotice}

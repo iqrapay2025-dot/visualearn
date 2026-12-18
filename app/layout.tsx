@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Lexend, Nunito } from "next/font/google";
+import { TeacherTour } from "@/components/TeacherTour";
 import "./globals.css";
 
 const lexend = Lexend({
@@ -105,6 +106,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         {children}
+        <TeacherTour />
       </body>
     </html>
   );

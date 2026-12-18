@@ -88,6 +88,38 @@
   white-space: nowrap;
 }
 
+.guideBtn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .guideBtn:hover {
+    background-color: var(--yellow-100);
+    border-color: var(--yellow-500);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .guideBtn:hover {
+    color: var(--navy-700);
+  }
+}
+
 .ctaWrap {
   display: inline-flex;
   align-items: center;
@@ -263,6 +295,7 @@
   gap: 10px;
 }
 
+.drawerGuide,
 .drawerSecondary,
 .drawerPrimary {
   min-height: 48px;
@@ -275,6 +308,14 @@
   justify-content: center;
   gap: 8px;
   background-image: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.drawerGuide {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
 }
 
 .drawerSecondary {
@@ -301,7 +342,8 @@
 
 /* Tablet breakpoint: hide secondary text link to keep single row airy */
 @media (max-width: 960px) {
-  .textLink {
+  .textLink,
+  .guideBtn {
     display: none;
   }
 }
@@ -328,7 +370,7 @@
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 460px) {
   .ctaWrap {
     display: none;
   }

@@ -124,7 +124,11 @@ export function HomeShowcase() {
         </div>
       </div>
 
-      <div className={styles.deckBox} aria-label="Interactive sample card preview">
+      <div
+        className={styles.deckBox}
+        aria-label="Interactive sample card preview"
+        data-tour="home-preview"
+      >
         <div className={styles.deckTop}>
           <span className={styles.deckTitle}>Preview sample cards</span>
           <div className={styles.tabs} role="tablist" aria-label="Sample lesson topics">

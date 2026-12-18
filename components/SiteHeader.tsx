@@ -4,7 +4,14 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo, Wordmark } from "@/components/Logo";
-import { ArrowRightIcon, ArrowUpRightIcon, CloseIcon, MenuIcon } from "@/components/Icons";
+import { triggerTeacherTour } from "@/components/TeacherTour";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  CloseIcon,
+  CompassIcon,
+  MenuIcon,
+} from "@/components/Icons";
 import styles from "./SiteHeader.module.css";
 
 const NAV_ITEMS = [
@@ -67,6 +74,15 @@ export function SiteHeader() {
           </nav>
 
           <div className={styles.ctaGroup}>
+            <button
+              type="button"
+              onClick={triggerTeacherTour}
+              className={styles.guideBtn}
+              aria-label="Start Teacher Guide"
+            >
+              <CompassIcon size={15} />
+              <span>Guide</span>
+            </button>
             <Link href="/studio?sample=offline" className={styles.textLink}>
               Try sample
             </Link>
@@ -149,6 +165,18 @@ export function SiteHeader() {
           </nav>
 
           <div className={styles.drawerActions}>
+            <button
+              type="button"
+              className={styles.drawerGuide}
+              onClick={() => {
+                setDrawerOpen(false);
+                triggerTeacherTour();
+              }}
+              tabIndex={drawerOpen ? 0 : -1}
+            >
+              <CompassIcon size={16} />
+              <span>Teacher guide (step by step)</span>
+            </button>
             <Link
               href="/studio?sample=offline"
               className={styles.drawerSecondary}

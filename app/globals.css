@@ -204,6 +204,10 @@ input:focus-visible,
   }
 }
 
+[data-tour] {
+  scroll-margin-top: 76px;
+}
+
 @page {
   size: A4 portrait;
   margin: 12mm;

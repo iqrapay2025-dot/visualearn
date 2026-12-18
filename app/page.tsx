@@ -66,7 +66,11 @@ export default function HomePage() {
             </p>
 
             <div className={styles.heroActions}>
-              <Link href="/studio" className={styles.primaryCta}>
+              <Link
+                href="/studio"
+                className={styles.primaryCta}
+                data-tour="home-make-cards"
+              >
                 <span>Make cards</span>
                 <ArrowUpRightIcon size={17} />
               </Link>
