@@ -259,3 +259,24 @@
 - **Google Drive Submission Folder (`1aMd0_h6s1YaNMldbyXysp2EWGrwCFjrn`):**
   - Uploaded `docs/visualearn-demo.mp4`, `docs/slides.pdf`, `docs/submission.md`, `docs/pitch.md`, `docs/demo-script.md`, `docs/video-script.md`, `README.md`, and `docs/agent-log.md`.
 - **JUMAH:** Review `docs/visualearn-demo.mp4` locally or in Google Drive, run `git push` to update GitHub with the video and log, and submit the live Vercel URL, GitHub repo URL, and Google Drive link before **13:20 on Saturday 19 December**.
+
+---
+
+## Checkpoint 7 — 9jaLingo Integration for Yorùbá, Igbo & Hausa TTS
+- **What Changed:**
+  - Stored `NAIJALINGO_API_KEY` securely in `.env.local` (gitignored) and added a blank `NAIJALINGO_API_KEY=` placeholder in `.env.example`.
+  - Added `NAIJALINGO_API_KEY` as a `Secret` environment variable in Vercel `Production` (`iqrapays-projects/visualearn`).
+  - Updated `app/api/tts/route.ts` to synthesize native Nigerian-language speech via 9jaLingo (`POST https://api.9jalingo.org/v1/audio/speech` using `X-API-Key` authentication and `response_format: "wav"`):
+    - Yorùbá (`yo`) -> `adeola_yo`
+    - Igbo (`ig`) -> `adaeze_ig`
+    - Hausa (`ha`) -> `aisha_ha`
+    - English (`en`) and automatic fallback -> Gemini TTS (`gemini-3.8-flash-lite-tts` -> `gemini-3.8-flash-tts`), tagging responses with `X-TTS-Provider: 9jalingo` or `gemini`.
+- **Verification Results (Real Observed Outputs):**
+  - Local `POST http://localhost:3000/api/tts`:
+    - `yo`: `HTTP 200 | Provider=9jalingo | ContentType=audio/wav | Header=RIFF | Bytes=145432`
+    - `ig`: `HTTP 200 | Provider=9jalingo | ContentType=audio/wav | Header=RIFF | Bytes=141904`
+    - `ha`: `HTTP 200 | Provider=9jalingo | ContentType=audio/wav | Header=RIFF | Bytes=55610`
+    - `en`: `HTTP 200 | Provider=gemini | ContentType=audio/wav | Header=RIFF | Bytes=374000`
+  - Quality gates: `npm run typecheck` (exit `0`), `npm run lint` (exit `0`), `npm test` (`5 passed`, `23/23` tests), `npm run build` (exit `0`).
+  - Deployed to Vercel production (`https://visualearn-sigma.vercel.app`, `READY`) and verified `POST https://visualearn-sigma.vercel.app/api/tts` (`yo`): `HTTP 200 | Provider=9jalingo | ContentType=audio/wav | Header=RIFF | Bytes=96552`.
+- **JUMAH:** Test Read Aloud in Yorùbá, Igbo, and Hausa on `https://visualearn-sigma.vercel.app`, and run `git push` so GitHub matches production.

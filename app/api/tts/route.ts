@@ -7,6 +7,12 @@ export const runtime = "nodejs";
 
 const PRIMARY_TTS_MODEL = "gemini-3.8-flash-lite-tts";
 const FALLBACK_TTS_MODEL = "gemini-3.8-flash-tts";
+const NAIJALINGO_TTS_URL = "https://api.9jalingo.org/v1/audio/speech";
+const NAIJALINGO_VOICE: Partial<Record<Locale, string>> = {
+  yo: "adeola_yo",
+  ig: "adaeze_ig",
+  ha: "aisha_ha",
+};
 
 const TtsRequestSchema = z.object({
   text: z.string().trim().min(1).max(600),
@@ -23,6 +29,7 @@ const LANG_SPEECH_PROMPT: Record<Locale, string> = {
 interface CachedAudio {
   bytes: Uint8Array;
   mimeType: string;
+  provider: "9jalingo" | "gemini";
 }
 
 const ttsCache = new Map<string, CachedAudio>();
@@ -65,6 +72,48 @@ function wrapPcm16AsWav(pcm: Uint8Array, sampleRate = 24000, channels = 1): Uint
   out.set(new Uint8Array(header), 0);
   out.set(pcm, 44);
   return out;
+}
+
+async function requestNaijaLingoTts(
+  apiKey: string,
+  text: string,
+  language: Locale
+): Promise<CachedAudio> {
+  const voice = NAIJALINGO_VOICE[language];
+  if (!voice) {
+    throw new Error(`No 9jaLingo voice configured for ${language}.`);
+  }
+
+  const res = await fetch(NAIJALINGO_TTS_URL, {
+    method: "POST",
+    headers: {
+      "X-API-Key": apiKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      input: text,
+      voice,
+      lang: language,
+      response_format: "wav",
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`9jaLingo TTS HTTP ${res.status}: ${errText.slice(0, 140)}`);
+  }
+
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.byteLength <= 44) {
+    throw new Error("9jaLingo TTS returned empty audio.");
+  }
+
+  return {
+    bytes,
+    mimeType: res.headers.get("content-type") || "audio/wav",
+    provider: "9jalingo",
+  };
 }
 
 async function requestGeminiTts(
@@ -120,15 +169,15 @@ async function requestGeminiTts(
   const mime = (inline.mimeType || "audio/wav").toLowerCase();
 
   if (mime.includes("wav")) {
-    return { bytes: rawBytes, mimeType: "audio/wav" };
+    return { bytes: rawBytes, mimeType: "audio/wav", provider: "gemini" };
   }
   if (mime.includes("l16") || mime.includes("pcm")) {
     const rateMatch = mime.match(/rate=(\d+)/);
     const rate = rateMatch ? Number(rateMatch[1]) : 24000;
-    return { bytes: wrapPcm16AsWav(rawBytes, rate), mimeType: "audio/wav" };
+    return { bytes: wrapPcm16AsWav(rawBytes, rate), mimeType: "audio/wav", provider: "gemini" };
   }
 
-  return { bytes: rawBytes, mimeType: inline.mimeType || "audio/wav" };
+  return { bytes: rawBytes, mimeType: inline.mimeType || "audio/wav", provider: "gemini" };
 }
 
 export async function POST(req: NextRequest) {
@@ -162,21 +211,36 @@ export async function POST(req: NextRequest) {
       headers: {
         "Content-Type": cached.mimeType,
         "Cache-Control": "private, max-age=3600",
+        "X-TTS-Provider": cached.provider,
       },
     });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
+  const naijaLingoKey = process.env.NAIJALINGO_API_KEY?.trim();
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!geminiKey && !(NAIJALINGO_VOICE[language] && naijaLingoKey)) {
     return NextResponse.json({ error: "TTS unavailable: key missing." }, { status: 500 });
   }
 
   try {
-    let audio: CachedAudio;
-    try {
-      audio = await requestGeminiTts(apiKey, PRIMARY_TTS_MODEL, text, language);
-    } catch {
-      audio = await requestGeminiTts(apiKey, FALLBACK_TTS_MODEL, text, language);
+    let audio: CachedAudio | undefined;
+    if (NAIJALINGO_VOICE[language] && naijaLingoKey) {
+      try {
+        audio = await requestNaijaLingoTts(naijaLingoKey, text, language);
+      } catch {
+        // Fall through to Gemini TTS fallback if available
+      }
+    }
+
+    if (!audio) {
+      if (!geminiKey) {
+        return NextResponse.json({ error: "TTS unavailable: fallback key missing." }, { status: 500 });
+      }
+      try {
+        audio = await requestGeminiTts(geminiKey, PRIMARY_TTS_MODEL, text, language);
+      } catch {
+        audio = await requestGeminiTts(geminiKey, FALLBACK_TTS_MODEL, text, language);
+      }
     }
 
     if (ttsCache.size >= 40) {
@@ -190,6 +254,7 @@ export async function POST(req: NextRequest) {
       headers: {
         "Content-Type": audio.mimeType,
         "Cache-Control": "private, max-age=3600",
+        "X-TTS-Provider": audio.provider,
       },
     });
   } catch (err) {
