@@ -235,3 +235,16 @@
     - `HA`: HTTP `200`, `audio/wav` (`RIFF`, `138,800` bytes, `2.0s`)
   - Browser QA (`http://localhost:3000` Desktop `1280x800`): confirmed zero floating guide button over `/` or `/studio`, verified footer inline `"Guide"` button, and tested Yorùbá `"Kà síta"` -> `POST /api/tts` HTTP `200` inside both Teacher Guide and Present Mode (`0` console errors, `0` page errors, `0` HTTP `>= 400`).
 - **JUMAH:** Check that the floating guide button is gone, try `"Guide"` in the navbar/footer, and click `"Read aloud"` in English, Yorùbá, Igbo, or Hausa inside both the Teacher Guide and Present mode! Ready whenever you say for **Checkpoint 5 (Final Submission Pack)**.
+
+## Checkpoint 5 — AudioContext Read-Aloud Fix & Final Submission Pack
+- **Human request:** Fix silent Read Aloud playback in the browser, review the official Kwara AI Summit 2.0 Hackathon Setup Guide + give an honest Judge assessment, and complete Checkpoint 5 (final `README.md`, submission pack, pitch, demo script, video script, 5 slides + PDF, and submission instructions).
+- **Actions:**
+  - **AudioContext Playback Fix (`lib/ttsClient.ts`):** Verified `/api/tts` WAV header (`RIFF` `WAVE` PCM 16-bit 24kHz mono, peak amplitude `22107/32768`). Upgraded `lib/ttsClient.ts` to unlock a shared Web `AudioContext` synchronously inside the user's click handler (`ctx.resume()`) before `await fetch("/api/tts")`, then decode and play via `AudioBufferSourceNode -> GainNode(1.0) -> ctx.destination` (caching raw bytes for instant replay and keeping `HTMLAudioElement` + Web Speech as graceful fallbacks).
+  - **Checkpoint 5 Docs Created:**
+    - `README.md`: Complete 5-minute setup guide, feature summary, architecture, AI agent + model declarations, open-source credits, privacy/free-tier notice, and text-only attribution.
+    - `docs/submission.md`: Portal title (36/80 chars), one-line description, full description (547/600 chars), live demo URL (`https://visualearn-sigma.vercel.app`), GitHub repo placeholder, and declared AI agents/APIs.
+    - `docs/pitch.md`: 2-minute pitch + 3 judge Q&As (accuracy/safety, cost/offline, NERDC curriculum alignment).
+    - `docs/demo-script.md`: 90-second live demo script + offline fallback plan.
+    - `docs/video-script.md`: <=2-minute demo video script covering problem, live flow, human-agent direction & QA, and text-only end card.
+    - `docs/slides.md` & `docs/slides.pdf`: 5 branded 16:9 slides (`137.1 KB` vector PDF exported via headless Chrome) with text-only attribution (`"Built at the Kwara AI Summit 2.0 AI Hackathon"`) and zero summit/partner logos.
+- **JUMAH:** Review all submission docs and `docs/slides.pdf`, test Read Aloud in your browser with speakers unmuted, push to a public GitHub repo (`git remote add origin ...` -> `git push -u origin master`), and submit on the hackathon portal before **13:20 on Saturday 19 December**.

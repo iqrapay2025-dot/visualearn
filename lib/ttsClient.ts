@@ -1,11 +1,35 @@
 import { LOCALE_META, type Locale } from "@/lib/i18n";
 
+let sharedCtx: AudioContext | null = null;
+let activeSource: AudioBufferSourceNode | null = null;
 let activeAudio: HTMLAudioElement | null = null;
 let activeAbort: AbortController | null = null;
 let activeTimer: number | null = null;
-const clientAudioCache = new Map<string, string>();
+let requestNonce = 0;
+
+// Cache raw WAV bytes so each replay can safely copy/decode without detached buffers
+const clientBytesCache = new Map<string, ArrayBuffer>();
+
+function getOrUnlockAudioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext })
+      .webkitAudioContext;
+  if (!AudioCtx) return null;
+
+  if (!sharedCtx) {
+    sharedCtx = new AudioCtx();
+  }
+  if (sharedCtx.state === "suspended") {
+    void sharedCtx.resume().catch(() => {});
+  }
+  return sharedCtx;
+}
 
 export function stopSpeaking(): void {
+  requestNonce += 1;
+
   if (activeTimer !== null && typeof window !== "undefined") {
     window.clearTimeout(activeTimer);
     activeTimer = null;
@@ -16,9 +40,24 @@ export function stopSpeaking(): void {
     activeAbort = null;
   }
 
+  if (activeSource) {
+    try {
+      activeSource.onended = null;
+      activeSource.stop();
+      activeSource.disconnect();
+    } catch {
+      // Ignore already stopped source
+    }
+    activeSource = null;
+  }
+
   if (activeAudio) {
-    activeAudio.pause();
-    activeAudio.currentTime = 0;
+    try {
+      activeAudio.pause();
+      activeAudio.currentTime = 0;
+    } catch {
+      // Ignore audio pause errors
+    }
     activeAudio = null;
   }
 
@@ -30,20 +69,19 @@ export function stopSpeaking(): void {
 function speakWithBrowserFallback(
   text: string,
   language: Locale,
-  onStart: () => void,
+  onPlaying: () => void,
   onEnd: () => void,
   onError: () => void
-): boolean {
+): void {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
     onError();
-    return false;
+    return;
   }
 
   const synth = window.speechSynthesis;
   synth.cancel();
   synth.resume?.();
 
-  // Brief 60ms wait after cancel avoids Chromium dropping back-to-back speak() calls silently
   activeTimer = window.setTimeout(() => {
     activeTimer = null;
     try {
@@ -63,16 +101,47 @@ function speakWithBrowserFallback(
         if (match) utterance.voice = match;
       }
 
-      utterance.onstart = () => onStart();
+      utterance.onstart = () => onPlaying();
       utterance.onend = () => onEnd();
       utterance.onerror = () => onError();
-      onStart();
+      onPlaying();
       synth.speak(utterance);
     } catch {
       onError();
     }
   }, 60);
+}
 
+async function playWithAudioContext(
+  ctx: AudioContext,
+  wavBytes: ArrayBuffer,
+  myNonce: number,
+  onPlaying: () => void,
+  onEnd: () => void
+): Promise<boolean> {
+  if (ctx.state === "suspended") {
+    await ctx.resume();
+  }
+  const decoded = await ctx.decodeAudioData(wavBytes.slice(0));
+  if (myNonce !== requestNonce) return false;
+
+  const source = ctx.createBufferSource();
+  source.buffer = decoded;
+
+  const gainNode = ctx.createGain();
+  gainNode.gain.value = 1.0;
+  source.connect(gainNode);
+  gainNode.connect(ctx.destination);
+
+  activeSource = source;
+  source.onended = () => {
+    if (activeSource === source) {
+      activeSource = null;
+      onEnd();
+    }
+  };
+  source.start(0);
+  onPlaying();
   return true;
 }
 
@@ -92,10 +161,15 @@ export async function speakText(params: {
   }
 
   stopSpeaking();
-  const cacheKey = `${language}:${cleanText}`;
-  let blobUrl = clientAudioCache.get(cacheKey);
+  const myNonce = requestNonce;
 
-  if (!blobUrl) {
+  // CRITICAL: Unlock Web AudioContext synchronously inside user's click handler before async fetch
+  const ctx = getOrUnlockAudioContext();
+
+  const cacheKey = `${language}:${cleanText}`;
+  let wavBytes = clientBytesCache.get(cacheKey);
+
+  if (!wavBytes) {
     onLoading?.();
     const controller = new AbortController();
     activeAbort = controller;
@@ -112,24 +186,19 @@ export async function speakText(params: {
         throw new Error(`TTS HTTP ${res.status}`);
       }
 
-      const blob = await res.blob();
-      if (controller.signal.aborted) return;
+      const buf = await res.arrayBuffer();
+      if (myNonce !== requestNonce || controller.signal.aborted) return;
+      wavBytes = buf;
 
-      blobUrl = URL.createObjectURL(blob);
-      if (clientAudioCache.size >= 30) {
-        const firstKey = clientAudioCache.keys().next().value;
-        if (firstKey) {
-          const oldUrl = clientAudioCache.get(firstKey);
-          if (oldUrl) URL.revokeObjectURL(oldUrl);
-          clientAudioCache.delete(firstKey);
-        }
+      if (clientBytesCache.size >= 30) {
+        const firstKey = clientBytesCache.keys().next().value;
+        if (firstKey) clientBytesCache.delete(firstKey);
       }
-      clientAudioCache.set(cacheKey, blobUrl);
+      clientBytesCache.set(cacheKey, wavBytes);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         return;
       }
-      // Graceful offline/server fallback to browser Web Speech
       speakWithBrowserFallback(
         cleanText,
         language,
@@ -143,14 +212,30 @@ export async function speakText(params: {
     }
   }
 
+  if (myNonce !== requestNonce) return;
+
+  // Path 1: Unlocked AudioContext playback (reliable across async fetches on Chrome/Edge/Safari/Mobile)
+  if (ctx) {
+    try {
+      await playWithAudioContext(ctx, wavBytes, myNonce, onPlaying, onEnd);
+      return;
+    } catch {
+      // Fall through to HTMLAudioElement fallback
+    }
+  }
+
+  // Path 2: HTMLAudioElement blob playback
   try {
+    const blobUrl = URL.createObjectURL(new Blob([wavBytes], { type: "audio/wav" }));
     const audio = new Audio(blobUrl);
     activeAudio = audio;
     audio.onended = () => {
+      URL.revokeObjectURL(blobUrl);
       if (activeAudio === audio) activeAudio = null;
       onEnd();
     };
     audio.onerror = () => {
+      URL.revokeObjectURL(blobUrl);
       if (activeAudio === audio) activeAudio = null;
       speakWithBrowserFallback(
         cleanText,
@@ -163,7 +248,6 @@ export async function speakText(params: {
     await audio.play();
     onPlaying();
   } catch {
-    // Autoplay/play rejection fallback to Web Speech
     speakWithBrowserFallback(
       cleanText,
       language,
