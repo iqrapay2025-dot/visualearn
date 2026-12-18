@@ -19,3 +19,7 @@
 
 ## Tasks 11, 12, 13 & 19 — Brand Tokens, Icons, OG Image, and SEO
 - **Action:** Saved `public/logo-mark.svg`, `components/Logo.tsx` (`<Logo />` + `<Wordmark />`), `public/favicon.svg`, `public/site.webmanifest`, generated `public/favicon.ico`, `public/apple-touch-icon.png`, `public/icon-192.png`, `public/icon-512.png` via `sharp`. Added `app/opengraph-image.tsx`, `app/sitemap.ts`, `app/robots.ts`, `Lexend`/`Nunito` fonts + Metadata/JSON-LD in `app/layout.tsx`, and brand/motion/print CSS variables in `app/globals.css`. Removed default Next.js placeholder SVGs.
+
+## Task 3 — `/api/cards`, Quote Validation, Rate Limit & Unit Tests
+- **Action:** Created `lib/constants.ts` (levels, 14 NERDC subjects, 3 sample notes, offline Road Safety sample cards), `lib/validate.ts` (Zod schemas, case-insensitive/whitespace-normalized `quoteExistsInNote`, `validateAndFilterCards` capping at 8 and requiring >=2 grounded cards), `lib/rateLimit.ts` (10 req/min/IP), `lib/prompts.ts` (prompt-injection boundary), `lib/gemini.ts` (`gemini-3.8-flash` primary with 1s/2s/4s 429 backoff + `gemini-3.5-flash-lite` fallback), `app/api/cards/route.ts`, and `tests/validate.test.ts` (7 unit tests).
+- **Testing:** Ran `npm test` (7/7 passed) and `npm run typecheck` (caught `LayoutProps` in `app/layout.tsx`, fixed to `React.ReactNode`).

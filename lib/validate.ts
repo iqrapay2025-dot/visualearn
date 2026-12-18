@@ -1,0 +1,125 @@
+import { z } from "zod";
+import { LEVELS, SUBJECTS } from "./constants";
+
+export const CARD_TYPES = ["do", "dont", "fact", "step", "vocab"] as const;
+export type CardType = (typeof CARD_TYPES)[number];
+
+export interface LessonCard {
+  id: string;
+  type: CardType;
+  emoji: string;
+  title: string;
+  text: string;
+  source_quote: string;
+  approved: boolean;
+}
+
+export const CardRequestSchema = z.object({
+  subject: z.enum(SUBJECTS),
+  level: z.enum(LEVELS),
+  note: z
+    .string()
+    .trim()
+    .min(15, "Please paste at least 15 characters from your lesson note.")
+    .max(12000, "Your lesson note is too long (max 12,000 characters). Please shorten it."),
+});
+
+export const RawCardSchema = z.object({
+  type: z.enum(CARD_TYPES),
+  emoji: z.string().trim().min(1).max(16),
+  title: z.string().trim().min(1).max(80),
+  text: z.string().trim().min(1).max(240),
+  source_quote: z.string().trim().min(1).max(300),
+});
+
+function normalizeForQuoteMatch(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/[\u2018\u2019\u201A\u201B]/g, "'")
+    .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Checks case-insensitively whether a candidate source_quote appears in the teacher's note.
+ */
+export function quoteExistsInNote(quote: string, note: string): boolean {
+  const normQuote = normalizeForQuoteMatch(quote);
+  if (normQuote.length < 3) {
+    return false;
+  }
+  const normNote = normalizeForQuoteMatch(note);
+  return normNote.includes(normQuote);
+}
+
+export type ValidationResult =
+  | {
+      ok: true;
+      cards: LessonCard[];
+      droppedCount: number;
+    }
+  | {
+      ok: false;
+      error: string;
+      droppedCount: number;
+    };
+
+/**
+ * Validates raw model JSON against the card schema, drops any card lacking a
+ * verbatim source_quote in the teacher's note, caps at 8 cards, and requires at least 2 cards.
+ */
+export function validateAndFilterCards(rawCards: unknown, note: string): ValidationResult {
+  if (!Array.isArray(rawCards)) {
+    return {
+      ok: false,
+      error: "Could not read cards from the AI response. Please try again.",
+      droppedCount: 0,
+    };
+  }
+
+  const validCards: LessonCard[] = [];
+  let droppedCount = 0;
+
+  for (let i = 0; i < rawCards.length; i++) {
+    const parsed = RawCardSchema.safeParse(rawCards[i]);
+    if (!parsed.success) {
+      droppedCount++;
+      continue;
+    }
+
+    const item = parsed.data;
+    if (!quoteExistsInNote(item.source_quote, note)) {
+      droppedCount++;
+      continue;
+    }
+
+    if (validCards.length < 8) {
+      validCards.push({
+        id: `card-${validCards.length + 1}`,
+        type: item.type,
+        emoji: item.emoji.trim(),
+        title: item.title.trim(),
+        text: item.text.trim(),
+        source_quote: item.source_quote.trim(),
+        approved: false,
+      });
+    }
+  }
+
+  if (validCards.length < 2) {
+    return {
+      ok: false,
+      error:
+        "Not enough grounded points found in your note. Please add more detail from your lesson note and try again.",
+      droppedCount,
+    };
+  }
+
+  return {
+    ok: true,
+    cards: validCards,
+    droppedCount,
+  };
+}
