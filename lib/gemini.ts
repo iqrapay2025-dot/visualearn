@@ -1,5 +1,11 @@
-import { buildCardsSystemPrompt, buildCardsUserPrompt } from "./prompts";
+import {
+  buildCardsSystemPrompt,
+  buildCardsUserPrompt,
+  buildOutlineSystemPrompt,
+  buildOutlineUserPrompt,
+} from "./prompts";
 import type { LessonTemplate } from "./templates";
+import type { SelectedPoint } from "./validate";
 
 export const PRIMARY_MODEL = "gemini-3.8-flash";
 export const FALLBACK_MODEL = "gemini-3.5-flash-lite";
@@ -25,6 +31,39 @@ const CARD_RESPONSE_SCHEMA = {
   },
 };
 
+const OUTLINE_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    sections: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          title: { type: "STRING" },
+          points: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                title: { type: "STRING" },
+                summary: { type: "STRING" },
+                source_quote: { type: "STRING" },
+                importance: {
+                  type: "STRING",
+                  enum: ["core", "extra"],
+                },
+              },
+              required: ["title", "summary", "source_quote", "importance"],
+            },
+          },
+        },
+        required: ["title", "points"],
+      },
+    },
+  },
+  required: ["sections"],
+};
+
 export class GeminiAuthError extends Error {
   constructor(message: string) {
     super(message);
@@ -46,20 +85,26 @@ export class GeminiBusyError extends Error {
   }
 }
 
+export class GeminiInvalidJsonError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "GeminiInvalidJsonError";
+  }
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function callGenerateContent(
-  apiKey: string,
-  model: string,
-  subject: string,
-  level: string,
-  note: string,
-  timeoutMs: number,
-  template?: LessonTemplate,
-  sectionNames?: string[]
-): Promise<unknown> {
+async function callGeminiSchema(params: {
+  apiKey: string;
+  model: string;
+  systemPrompt: string;
+  userPrompt: string;
+  responseSchema: object;
+  timeoutMs: number;
+}): Promise<unknown> {
+  const { apiKey, model, systemPrompt, userPrompt, responseSchema, timeoutMs } = params;
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
   let res: Response;
@@ -72,18 +117,18 @@ async function callGenerateContent(
       },
       body: JSON.stringify({
         systemInstruction: {
-          parts: [{ text: buildCardsSystemPrompt(level, template) }],
+          parts: [{ text: systemPrompt }],
         },
         contents: [
           {
             role: "user",
-            parts: [{ text: buildCardsUserPrompt(subject, level, note, sectionNames) }],
+            parts: [{ text: userPrompt }],
           },
         ],
         generationConfig: {
           temperature: 0.2,
           responseMimeType: "application/json",
-          responseSchema: CARD_RESPONSE_SCHEMA,
+          responseSchema,
         },
       }),
       signal: AbortSignal.timeout(timeoutMs),
@@ -123,23 +168,23 @@ async function callGenerateContent(
 
   const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawText) {
-    throw new Error("Gemini returned an empty response.");
+    throw new GeminiInvalidJsonError("Gemini returned an empty response.");
   }
 
-  return JSON.parse(rawText);
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    throw new GeminiInvalidJsonError("Gemini returned invalid JSON.");
+  }
 }
 
-/**
- * Generates raw card JSON from Gemini using the primary Flash model with
- * 429 exponential backoff (1s, 2s, 4s), 8s timeout, and fallback to Flash Lite.
- */
-export async function generateCardsFromGemini(
-  subject: string,
-  level: string,
-  note: string,
-  template?: LessonTemplate,
-  sectionNames?: string[]
-): Promise<{ rawCards: unknown; modelUsed: string }> {
+async function runWithModelFallback(params: {
+  systemPrompt: string;
+  userPrompt: string;
+  responseSchema: object;
+  primaryTimeoutMs?: number;
+  fallbackTimeoutMs?: number;
+}): Promise<{ data: unknown; modelUsed: string }> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     throw new GeminiAuthError(
@@ -151,17 +196,15 @@ export async function generateCardsFromGemini(
 
   for (let attempt = 0; attempt <= backoffDelays.length; attempt++) {
     try {
-      const rawCards = await callGenerateContent(
+      const data = await callGeminiSchema({
         apiKey,
-        PRIMARY_MODEL,
-        subject,
-        level,
-        note,
-        4000,
-        template,
-        sectionNames
-      );
-      return { rawCards, modelUsed: PRIMARY_MODEL };
+        model: PRIMARY_MODEL,
+        systemPrompt: params.systemPrompt,
+        userPrompt: params.userPrompt,
+        responseSchema: params.responseSchema,
+        timeoutMs: params.primaryTimeoutMs ?? 4000,
+      });
+      return { data, modelUsed: PRIMARY_MODEL };
     } catch (err) {
       if (err instanceof GeminiAuthError) {
         throw err;
@@ -174,34 +217,72 @@ export async function generateCardsFromGemini(
     }
   }
 
-  // Fallback model (fast Flash Lite) with one brief retry on transient 429/503
-  try {
-    const rawCards = await callGenerateContent(
-      apiKey,
-      FALLBACK_MODEL,
-      subject,
-      level,
-      note,
-      12000,
-      template,
-      sectionNames
-    );
-    return { rawCards, modelUsed: FALLBACK_MODEL };
-  } catch (err) {
-    if (err instanceof GeminiRateLimitError || err instanceof GeminiBusyError) {
-      await sleep(1000);
-      const rawCards = await callGenerateContent(
+  // Fallback model (fast Flash Lite) with exponential backoff on transient 429/503 spikes
+  const fallbackDelays = [1000, 2000];
+  for (let attempt = 0; attempt <= fallbackDelays.length; attempt++) {
+    try {
+      const data = await callGeminiSchema({
         apiKey,
-        FALLBACK_MODEL,
-        subject,
-        level,
-        note,
-        12000,
-        template,
-        sectionNames
-      );
-      return { rawCards, modelUsed: FALLBACK_MODEL };
+        model: FALLBACK_MODEL,
+        systemPrompt: params.systemPrompt,
+        userPrompt: params.userPrompt,
+        responseSchema: params.responseSchema,
+        timeoutMs: params.fallbackTimeoutMs ?? 12000,
+      });
+      return { data, modelUsed: FALLBACK_MODEL };
+    } catch (err) {
+      if (err instanceof GeminiAuthError) throw err;
+      const retryable =
+        err instanceof GeminiRateLimitError ||
+        err instanceof GeminiBusyError ||
+        err instanceof GeminiInvalidJsonError;
+      if (retryable && attempt < fallbackDelays.length) {
+        await sleep(fallbackDelays[attempt]);
+        continue;
+      }
+      throw err;
     }
-    throw err;
   }
+
+  throw new GeminiBusyError("Gemini did not respond in time.");
+}
+
+/**
+ * Generates raw card JSON from Gemini using primary Flash with 429 backoff
+ * and fallback to Flash Lite. Supports full notes or chosen outline points.
+ */
+export async function generateCardsFromGemini(
+  subject: string,
+  level: string,
+  note: string,
+  template?: LessonTemplate,
+  sectionNames?: string[],
+  selectedPoints?: SelectedPoint[]
+): Promise<{ rawCards: unknown; modelUsed: string }> {
+  const { data, modelUsed } = await runWithModelFallback({
+    systemPrompt: buildCardsSystemPrompt(level, template, selectedPoints?.length),
+    userPrompt: buildCardsUserPrompt(subject, level, note, sectionNames, selectedPoints),
+    responseSchema: CARD_RESPONSE_SCHEMA,
+  });
+  return { rawCards: data, modelUsed };
+}
+
+/**
+ * Generates an outline (sections + 3-5 grounded key points) for a single chunk (<= 1,500 words).
+ * Retries once automatically on invalid JSON or 429/503 transient failures.
+ */
+export async function generateOutlineChunkFromGemini(
+  subject: string,
+  level: string,
+  chunkText: string,
+  chunkLabel?: string
+): Promise<{ rawOutline: unknown; modelUsed: string }> {
+  const { data, modelUsed } = await runWithModelFallback({
+    systemPrompt: buildOutlineSystemPrompt(level),
+    userPrompt: buildOutlineUserPrompt(subject, level, chunkText, chunkLabel),
+    responseSchema: OUTLINE_RESPONSE_SCHEMA,
+    primaryTimeoutMs: 3500,
+    fallbackTimeoutMs: 14000,
+  });
+  return { rawOutline: data, modelUsed };
 }

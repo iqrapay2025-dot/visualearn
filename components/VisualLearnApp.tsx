@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { CardGrid } from "@/components/CardGrid";
 import { CustomSelect, type CustomSelectOption } from "@/components/CustomSelect";
+import { OutlineSelector } from "@/components/OutlineSelector";
 import { PresentMode } from "@/components/PresentMode";
 import { TemplatePicker } from "@/components/TemplatePicker";
 import { UploadBox } from "@/components/UploadBox";
@@ -15,6 +16,11 @@ import {
   PrinterIcon,
   UploadIcon,
 } from "@/components/Icons";
+import {
+  countNoteWords,
+  SHORT_NOTE_WORD_THRESHOLD,
+  type OutlineSection,
+} from "@/lib/outline";
 import {
   DEFAULT_TEMPLATE_ID,
   getTemplateById,
@@ -31,7 +37,7 @@ import {
   type LevelOption,
   type SubjectOption,
 } from "@/lib/constants";
-import type { LessonCard } from "@/lib/validate";
+import type { LessonCard, SelectedPoint } from "@/lib/validate";
 import styles from "./VisualLearnApp.module.css";
 
 const STORAGE_KEY = "visuallearn:last-session:v1";
@@ -72,6 +78,11 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
   const [showUploads, setShowUploads] = useState(false);
   const [exportingPptx, setExportingPptx] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [outlineLoading, setOutlineLoading] = useState(false);
+  const [outlineSections, setOutlineSections] = useState<OutlineSection[] | null>(null);
+  const [selectedPointIds, setSelectedPointIds] = useState<Set<string>>(() => new Set());
+  const [outlineLowPointNotice, setOutlineLowPointNotice] = useState<string | null>(null);
+  const [cardLowPointNotice, setCardLowPointNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [toastClosing, setToastClosing] = useState(false);
@@ -186,6 +197,10 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     setSubject(sample.subject);
     setNote(sample.note);
     setCards(OFFLINE_SAMPLE_CARDS.map((c) => ({ ...c, approved: false })));
+    setOutlineSections(null);
+    setSelectedPointIds(new Set());
+    setOutlineLowPointNotice(null);
+    setCardLowPointNotice(null);
     setModelUsed("offline-sample");
     setGenerationKey((k) => k + 1);
     setErrorMsg(null);
@@ -198,6 +213,10 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     setLevel(found.level);
     setSubject(found.subject);
     setNote(found.note);
+    setOutlineSections(null);
+    setSelectedPointIds(new Set());
+    setOutlineLowPointNotice(null);
+    setCardLowPointNotice(null);
     setErrorMsg(null);
   }
 
@@ -206,9 +225,79 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     [selectedTemplateId, customTemplates]
   );
 
-  async function handleMakeCards(e: React.FormEvent) {
-    e.preventDefault();
+  const wordCount = useMemo(() => countNoteWords(note), [note]);
+  const isLongNote = wordCount >= SHORT_NOTE_WORD_THRESHOLD;
+
+  async function handleFindKeyPoints() {
     setErrorMsg(null);
+    setOutlineLowPointNotice(null);
+
+    if (note.trim().length < 15) {
+      setErrorMsg("Please paste or upload at least one short paragraph of your lesson note.");
+      return;
+    }
+
+    setOutlineLoading(true);
+    try {
+      const res = await fetch("/api/outline", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subject,
+          level,
+          note,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        sections?: OutlineSection[];
+        totalPoints?: number;
+        coreCount?: number;
+        chunkCount?: number;
+        droppedCount?: number;
+        lowPointNotice?: string;
+        error?: string;
+      };
+
+      if (!res.ok || !data.sections) {
+        setErrorMsg(
+          data.error || "Could not build a point list from your note right now. Please try again."
+        );
+        return;
+      }
+
+      const nextSelected = new Set<string>();
+      for (const sec of data.sections) {
+        for (const pt of sec.points) {
+          if (pt.importance === "core") nextSelected.add(pt.id);
+        }
+      }
+      if (nextSelected.size === 0) {
+        for (const sec of data.sections) {
+          for (const pt of sec.points.slice(0, 3)) {
+            nextSelected.add(pt.id);
+          }
+        }
+      }
+
+      setOutlineSections(data.sections);
+      setSelectedPointIds(nextSelected);
+      setOutlineLowPointNotice(data.lowPointNotice || null);
+      showInfoToast(
+        `${data.totalPoints ?? nextSelected.size} points found, ${nextSelected.size} selected.`
+      );
+    } catch {
+      setErrorMsg(
+        "No network connection or server error while outlining your note. Please try again."
+      );
+    } finally {
+      setOutlineLoading(false);
+    }
+  }
+
+  async function generateCardsRequest(chosenPoints?: SelectedPoint[], setLabel?: string) {
+    setErrorMsg(null);
+    setCardLowPointNotice(null);
 
     if (note.trim().length < 15) {
       setErrorMsg("Please paste or upload at least one short paragraph of your lesson note.");
@@ -225,7 +314,8 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
           level,
           note,
           template: selectedTemplate,
-          sectionNames,
+          sectionNames: setLabel ? [setLabel] : sectionNames,
+          ...(chosenPoints && chosenPoints.length > 0 ? { selectedPoints: chosenPoints } : {}),
         }),
       });
 
@@ -235,6 +325,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
         droppedCount?: number;
         fallbackOffline?: boolean;
         warning?: string;
+        lowPointNotice?: string;
         error?: string;
       };
 
@@ -247,16 +338,21 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
 
       setCards(data.cards);
       setModelUsed(data.modelUsed || null);
+      setCardLowPointNotice(data.lowPointNotice || null);
       setGenerationKey((k) => k + 1);
 
       if (data.fallbackOffline && data.warning) {
         setErrorMsg(data.warning);
+      } else if (data.lowPointNotice) {
+        showInfoToast(data.lowPointNotice);
       } else if (data.droppedCount && data.droppedCount > 0) {
         showInfoToast(
           `Made ${data.cards.length} cards (${data.droppedCount} ungrounded point removed). Review and approve.`
         );
       } else {
-        showInfoToast(`Made ${data.cards.length} cards from your note. Check and approve each card.`);
+        showInfoToast(
+          `Made ${data.cards.length} cards${setLabel ? ` for ${setLabel}` : ""}. Check and approve each card.`
+        );
       }
     } catch {
       setErrorMsg(
@@ -265,6 +361,15 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleMakeCards(e: React.FormEvent) {
+    e.preventDefault();
+    if (isLongNote) {
+      await handleFindKeyPoints();
+      return;
+    }
+    await generateCardsRequest();
   }
 
   function handleUpdateCard(id: string, patch: Partial<LessonCard>) {
@@ -353,7 +458,14 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
             <span className={styles.labelText}>Lesson note</span>
             <textarea
               value={note}
-              onChange={(e) => setNote(e.target.value)}
+              onChange={(e) => {
+                setNote(e.target.value);
+                if (outlineSections) {
+                  setOutlineSections(null);
+                  setSelectedPointIds(new Set());
+                  setOutlineLowPointNotice(null);
+                }
+              }}
               rows={3}
               placeholder="Paste your lesson note here (for example: Plants need water, sunlight and air to grow. Roots take in water. Leaves make food using sunlight.)"
               className={styles.textarea}
@@ -377,11 +489,28 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
           <div className={styles.actionRow}>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || outlineLoading}
               className={styles.primaryBtn}
             >
-              {loading ? "Making cards..." : "Make cards"}
+              {isLongNote
+                ? outlineLoading
+                  ? "Finding points..."
+                  : "Choose important points"
+                : loading
+                  ? "Making cards..."
+                  : "Make cards"}
             </button>
+
+            {!isLongNote && note.trim().length >= 15 && (
+              <button
+                type="button"
+                onClick={handleFindKeyPoints}
+                disabled={outlineLoading || loading}
+                className={styles.manualOutlineLink}
+              >
+                {outlineLoading ? "Finding points..." : "Choose points manually"}
+              </button>
+            )}
 
             <button
               type="button"
@@ -419,8 +548,11 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
               onApplyText={(text, chosenSections) => {
                 setNote(text);
                 setSectionNames(chosenSections);
+                setOutlineSections(null);
+                setSelectedPointIds(new Set());
+                setOutlineLowPointNotice(null);
                 setErrorMsg(null);
-                showInfoToast("Loaded text from your files. Review and tap Make cards.");
+                showInfoToast("Loaded text from your files. Review and continue below.");
               }}
               onError={setErrorMsg}
             />
@@ -446,13 +578,37 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
             <p className={styles.privacyHint}>
               Use sample notes only (no pupil details). Cards use only what is in your note.
             </p>
-            <span className={styles.charCount}>{note.length} chars</span>
+            <span className={styles.charCount}>
+              {wordCount} {wordCount === 1 ? "word" : "words"}
+              {isLongNote ? " · Long note: outline step first" : ""} · {note.length} chars
+            </span>
           </div>
         </form>
       </section>
 
+      {outlineSections && outlineSections.length > 0 && (
+        <OutlineSelector
+          sections={outlineSections}
+          selectedIds={selectedPointIds}
+          templateKind={selectedTemplate.kind}
+          lowPointNotice={outlineLowPointNotice}
+          generating={loading}
+          onChangeSections={setOutlineSections}
+          onChangeSelectedIds={setSelectedPointIds}
+          onGenerateFromPoints={(chosen, setLabel) =>
+            generateCardsRequest(chosen, setLabel)
+          }
+          onBackToNote={() => setOutlineSections(null)}
+        />
+      )}
+
       {cards.length > 0 && (
         <section className={styles.results} aria-labelledby="cards-heading">
+          {cardLowPointNotice && (
+            <div className={styles.lowPointNotice} role="status">
+              {cardLowPointNotice}
+            </div>
+          )}
           <div className={styles.resultsBar}>
             <div>
               <h2 id="cards-heading" className={styles.h2}>

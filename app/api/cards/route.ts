@@ -3,6 +3,7 @@ import { OFFLINE_SAMPLE_CARDS } from "@/lib/constants";
 import {
   GeminiAuthError,
   GeminiBusyError,
+  GeminiInvalidJsonError,
   GeminiRateLimitError,
   generateCardsFromGemini,
 } from "@/lib/gemini";
@@ -48,7 +49,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: firstIssue }, { status: 400 });
   }
 
-  const { subject, level, note, template, sectionNames } = parsed.data;
+  const { subject, level, note, template, sectionNames, selectedPoints } = parsed.data;
+
+  // When selectedPoints are supplied, every card must come strictly from those chosen points + quotes.
+  const validationScope =
+    selectedPoints && selectedPoints.length > 0
+      ? selectedPoints
+          .map((pt) => `${pt.title}\n${pt.summary}\n${pt.source_quote}`)
+          .join("\n\n")
+      : note;
+
+  const minCards = selectedPoints && selectedPoints.length <= 2 ? 1 : 2;
+  const maxCards = template?.kind === "slides" ? 6 : 8;
 
   try {
     const { rawCards, modelUsed } = await generateCardsFromGemini(
@@ -56,10 +68,15 @@ export async function POST(req: NextRequest) {
       level,
       note,
       template,
-      sectionNames
+      sectionNames,
+      selectedPoints
     );
 
-    const validated = validateAndFilterCards(rawCards, note);
+    const validated = validateAndFilterCards(rawCards, validationScope, {
+      minCards,
+      maxCards,
+    });
+
     if (!validated.ok) {
       return NextResponse.json(
         { error: validated.error, droppedCount: validated.droppedCount },
@@ -67,11 +84,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const lowPointNotice =
+      validated.cards.length < 3
+        ? `Only ${validated.cards.length} clear teachable point${
+            validated.cards.length === 1 ? " was" : "s were"
+          } found in this note, so ${validated.cards.length} card${
+            validated.cards.length === 1 ? " was" : "s were"
+          } made.`
+        : undefined;
+
     return NextResponse.json({
       cards: validated.cards,
       modelUsed,
       droppedCount: validated.droppedCount,
       fallbackOffline: false,
+      ...(lowPointNotice ? { lowPointNotice } : {}),
     });
   } catch (err) {
     if (err instanceof GeminiAuthError) {
@@ -93,6 +120,13 @@ export async function POST(req: NextRequest) {
         warning:
           "Gemini is busy right now. Showing the offline Road Safety sample instead—please try your note again in a moment.",
       });
+    }
+
+    if (err instanceof GeminiInvalidJsonError) {
+      return NextResponse.json(
+        { error: "The AI response could not be read as cards. Please try again." },
+        { status: 502 }
+      );
     }
 
     const message =

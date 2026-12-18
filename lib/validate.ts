@@ -18,6 +18,17 @@ export interface LessonCard {
   section?: string;
 }
 
+export const SelectedPointSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  sectionTitle: z.string().trim().max(120).optional(),
+  title: z.string().trim().min(1).max(100),
+  summary: z.string().trim().min(1).max(320),
+  source_quote: z.string().trim().min(1).max(360),
+  importance: z.enum(["core", "extra"]).optional(),
+});
+
+export type SelectedPoint = z.infer<typeof SelectedPointSchema>;
+
 export const CardRequestSchema = z.object({
   subject: z.enum(SUBJECTS),
   level: z.enum(LEVELS),
@@ -25,9 +36,10 @@ export const CardRequestSchema = z.object({
     .string()
     .trim()
     .min(15, "Please paste at least 15 characters from your lesson note.")
-    .max(12000, "Your lesson note is too long (max 12,000 characters). Please shorten it."),
+    .max(120000, "Your lesson note is too long (max 120,000 characters). Please shorten it."),
   template: LessonTemplateSchema.optional(),
   sectionNames: z.array(z.string().trim().max(80)).max(12).optional(),
+  selectedPoints: z.array(SelectedPointSchema).min(1).max(24).optional(),
 });
 
 export const RawCardSchema = z.object({
@@ -75,11 +87,24 @@ export type ValidationResult =
       droppedCount: number;
     };
 
+export interface CardValidationOptions {
+  minCards?: number;
+  maxCards?: number;
+}
+
 /**
  * Validates raw model JSON against the card schema, drops any card lacking a
- * verbatim source_quote in the teacher's note, caps at 8 cards, and requires at least 2 cards.
+ * verbatim source_quote in the teacher's note, caps at maxCards (default 8),
+ * and requires at least minCards (default 2).
  */
-export function validateAndFilterCards(rawCards: unknown, note: string): ValidationResult {
+export function validateAndFilterCards(
+  rawCards: unknown,
+  note: string,
+  options: CardValidationOptions = {}
+): ValidationResult {
+  const minCards = options.minCards ?? 2;
+  const maxCards = options.maxCards ?? 8;
+
   if (!Array.isArray(rawCards)) {
     return {
       ok: false,
@@ -104,7 +129,7 @@ export function validateAndFilterCards(rawCards: unknown, note: string): Validat
       continue;
     }
 
-    if (validCards.length < 8) {
+    if (validCards.length < maxCards) {
       validCards.push({
         id: `card-${validCards.length + 1}`,
         type: item.type,
@@ -120,7 +145,7 @@ export function validateAndFilterCards(rawCards: unknown, note: string): Validat
     }
   }
 
-  if (validCards.length < 2) {
+  if (validCards.length < minCards) {
     return {
       ok: false,
       error:
