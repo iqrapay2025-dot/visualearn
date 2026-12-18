@@ -280,3 +280,17 @@
   - Quality gates: `npm run typecheck` (exit `0`), `npm run lint` (exit `0`), `npm test` (`5 passed`, `23/23` tests), `npm run build` (exit `0`).
   - Deployed to Vercel production (`https://visualearn-sigma.vercel.app`, `READY`) and verified `POST https://visualearn-sigma.vercel.app/api/tts` (`yo`): `HTTP 200 | Provider=9jalingo | ContentType=audio/wav | Header=RIFF | Bytes=96552`.
 - **JUMAH:** Test Read Aloud in Yorùbá, Igbo, and Hausa on `https://visualearn-sigma.vercel.app`, and run `git push` so GitHub matches production.
+
+---
+
+## Checkpoint 8 — Visual-Matched PPTX Export (`lib/exportPptx.ts`)
+- **What Changed:**
+  - Updated `lib/exportPptx.ts` so downloaded `.pptx` decks mirror `components/CardGrid.tsx` and `components/Icons.tsx`:
+    - Per-type colour themes matching `CardGrid.module.css`: `do` (`#135E29`), `dont` (`#C24127`), `fact` (`#14274E`), `step` (`#FFC93C` with navy text), and `vocab` (`#263F73`).
+    - Rasterized the exact flat vector card SVG icons (`eye`, `road`, `leaf`, `water`, `sun`, `shield`, `book`, `steps`, `ban`, `check`, `bookmark`) via canvas to transparent PNG data URLs (`192x192`) inside tinted rounded icon badges on each slide, plus `/logo-mark.svg` on the cover slide alongside card-type pill swatches.
+    - Rendered elevated white rounded card frames (`roundRect` + shadow), colour-coded top bands, rounded status pills (`Approved` vs `Check before use`), accented Quick Check callout boxes, muted `"From your note:"` footer strips, and teacher-review disclaimers.
+- **Verification Results (Real Observed Outputs):**
+  - `npm run typecheck`, `npm run lint`, `npm test` (`5` files, `23/23` passed), and `npm run build` all exited `0`.
+  - Deployed to Vercel production (`https://visualearn-sigma.vercel.app`, `dpl_736nKG5SMX83ZoHEAhTgLtgThpRU`, `READY`).
+  - Verified live in headless browser on `https://visualearn-sigma.vercel.app/studio`: generated 3 `"Basic Science and Technology"` cards, clicked `"Download .pptx"`, downloaded `visuallearn-basic-science-and-technology-cards.pptx` (`129,275` bytes) with 0 console/page errors, and inspected the archive to confirm 4 slides plus 4 embedded PNG assets (`ppt/media/image-1-1.png` through `image-4-1.png`).
+- **JUMAH:** Download a `.pptx` deck from `https://visualearn-sigma.vercel.app/studio` and open it in PowerPoint or Google Slides to confirm the cards and icons match your screen, then run `git push` to sync GitHub.
