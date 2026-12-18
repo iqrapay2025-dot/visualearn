@@ -91,36 +91,6 @@
   cursor: pointer;
 }
 
-.launcherBtn {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 45;
-  min-height: 44px;
-  padding: 9px 15px;
-  border-radius: 999px;
-  border: 1.5px solid var(--yellow-500);
-  background-color: var(--navy-700);
-  color: #FFFFFF;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 10px 26px rgba(10, 21, 48, 0.22);
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .launcherBtn:hover {
-    transform: translateY(-2px);
-    background-color: var(--navy-500);
-  }
-}
-
 .overlayRoot {
   position: fixed;
   inset: 0;
@@ -321,13 +291,6 @@
 .nextBtn {
   background-color: var(--orange-500);
   color: var(--navy-700);
-}
-
-@media (prefers-color-scheme: dark) {
-  .launcherBtn {
-    background-color: var(--yellow-500);
-    color: var(--navy-700);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -53,6 +53,23 @@
   padding: 4px 0;
 }
 
+.guideFooterBtn {
+  background: transparent;
+  border: none;
+  color: var(--yellow-300);
+  padding: 4px 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .guideFooterBtn:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 .bottomRow {
   padding-top: 14px;
   border-top: 1px solid rgba(196, 203, 220, 0.14);

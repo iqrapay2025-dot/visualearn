@@ -228,6 +228,7 @@ export interface Translations {
     maybeLater: string;
     launcherLabel: string;
     readAloud: string;
+    loadingVoice: string;
     stopVoice: string;
     skipGuide: string;
     backBtn: string;
@@ -477,6 +478,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       maybeLater: "Maybe later",
       launcherLabel: "Teacher guide",
       readAloud: "Read aloud",
+      loadingVoice: "Loading voice...",
       stopVoice: "Stop voice",
       skipGuide: "Skip guide",
       backBtn: "Back",
@@ -776,6 +778,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       maybeLater: "Nígbà mìíràn",
       launcherLabel: "Atọ́nà olùkọ́",
       readAloud: "Kà síta",
+      loadingVoice: "Ó ń mú ohùn wá...",
       stopVoice: "Dúró ohùn",
       skipGuide: "Fò ó",
       backBtn: "Padà",
@@ -1075,6 +1078,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       maybeLater: "Ma eleghị anya ma e mesịa",
       launcherLabel: "Ndụmọdụ onye nkuzi",
       readAloud: "Gụọ n'olu dara uda",
+      loadingVoice: "Na-akwadebe olu...",
       stopVoice: "Kwụsị olu",
       skipGuide: "Wụfee",
       backBtn: "Laghachi",
@@ -1374,6 +1378,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       maybeLater: "Wata rana",
       launcherLabel: "Jagorar malami",
       readAloud: "Karanta da ƙarfi",
+      loadingVoice: "Ana kawo murya...",
       stopVoice: "Tsayar da murya",
       skipGuide: "Tsallake jagora",
       backBtn: "Baya",

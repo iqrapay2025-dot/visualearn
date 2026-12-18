@@ -46,13 +46,36 @@
 .topRight {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .counter {
   font-weight: 700;
   font-size: 16px;
   color: var(--navy-100);
+}
+
+.speakBtn {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background-color: var(--navy-700);
+  color: #FFFFFF;
+  border: 1.5px solid var(--navy-300);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.speakBtnActive {
+  background-color: var(--yellow-500);
+  color: var(--navy-700);
+  border-color: var(--yellow-500);
 }
 
 .closeBtn {

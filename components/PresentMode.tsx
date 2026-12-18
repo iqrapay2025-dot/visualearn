@@ -3,8 +3,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "@/components/LanguageProvider";
+import { speakText, stopSpeaking } from "@/lib/ttsClient";
 import type { CardType, LessonCard } from "@/lib/validate";
-import { ArrowLeftIcon, ArrowRightIcon, CardVisualIcon } from "@/components/Icons";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CardVisualIcon,
+  VolumeIcon,
+} from "@/components/Icons";
 import styles from "./PresentMode.module.css";
 
 interface PresentModeProps {
@@ -15,21 +21,34 @@ interface PresentModeProps {
 }
 
 export function PresentMode({ cards, subject, level, onClose }: PresentModeProps) {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState<"next" | "prev">("next");
+  const [voiceState, setVoiceState] = useState<"idle" | "loading" | "playing">("idle");
   const touchStartX = useRef<number | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
+  const stopCardVoice = useCallback(() => {
+    stopSpeaking();
+    setVoiceState("idle");
+  }, []);
+
   const goNext = useCallback(() => {
+    stopCardVoice();
     setDirection("next");
     setIndex((prev) => (prev + 1 < cards.length ? prev + 1 : prev));
-  }, [cards.length]);
+  }, [cards.length, stopCardVoice]);
 
   const goPrev = useCallback(() => {
+    stopCardVoice();
     setDirection("prev");
     setIndex((prev) => (prev - 1 >= 0 ? prev - 1 : prev));
-  }, []);
+  }, [stopCardVoice]);
+
+  const handleClose = useCallback(() => {
+    stopCardVoice();
+    onClose();
+  }, [onClose, stopCardVoice]);
 
   useEffect(() => {
     dialogRef.current?.focus();
@@ -43,13 +62,16 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
         goPrev();
       } else if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        handleClose();
       }
     }
 
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [goNext, goPrev, onClose]);
+    return () => {
+      stopSpeaking();
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [goNext, goPrev, handleClose]);
 
   const card = cards[index];
   if (!card || typeof document === "undefined") return null;
@@ -91,7 +113,34 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
           <span className={styles.counter}>
             {t.studio.presentCardPrefix} {index + 1} {t.studio.presentOf} {cards.length}
           </span>
-          <button type="button" onClick={onClose} className={styles.closeBtn}>
+          <button
+            type="button"
+            onClick={() => {
+              if (voiceState !== "idle") {
+                stopCardVoice();
+                return;
+              }
+              void speakText({
+                text: `${card.title}. ${card.text}`,
+                language: locale,
+                onLoading: () => setVoiceState("loading"),
+                onPlaying: () => setVoiceState("playing"),
+                onEnd: () => setVoiceState("idle"),
+                onError: () => setVoiceState("idle"),
+              });
+            }}
+            className={`${styles.speakBtn} ${voiceState !== "idle" ? styles.speakBtnActive : ""}`}
+          >
+            <VolumeIcon size={16} />
+            <span>
+              {voiceState === "loading"
+                ? t.tour.loadingVoice
+                : voiceState === "playing"
+                  ? t.tour.stopVoice
+                  : t.tour.readAloud}
+            </span>
+          </button>
+          <button type="button" onClick={handleClose} className={styles.closeBtn}>
             {t.studio.presentExit}
           </button>
         </div>

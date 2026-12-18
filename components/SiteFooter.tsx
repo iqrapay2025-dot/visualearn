@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Logo, Wordmark } from "@/components/Logo";
 import { useLanguage } from "@/components/LanguageProvider";
+import { triggerTeacherTour } from "@/components/TeacherTour";
 import styles from "./SiteFooter.module.css";
 
 export function SiteFooter() {
@@ -23,6 +24,13 @@ export function SiteFooter() {
             <Link href="/studio">{t.common.navStudio}</Link>
             <Link href="/samples">{t.common.navSamples}</Link>
             <Link href="/about">{t.common.navAbout}</Link>
+            <button
+              type="button"
+              onClick={triggerTeacherTour}
+              className={styles.guideFooterBtn}
+            >
+              {t.common.guideBtn}
+            </button>
           </nav>
         </div>
 

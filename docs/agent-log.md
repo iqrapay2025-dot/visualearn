@@ -213,3 +213,25 @@
   - Live `POST /api/cards` with `language: "yo"`: HTTP `200`, `3` Yorùbá cards (`gemini-3.5-flash-lite`, `droppedCount: 0`, `fallbackOffline: false`), verbatim English quotes preserved cleanly.
   - Browser QA (`http://localhost:3000` at Desktop `1280x800` and Mobile `375x667`): verified `EN` -> `Yorùbá` -> `Igbo` -> `Hausa` -> `English` across `/`, `/studio`, `/samples`, `/about`, Teacher Guide, and mobile drawer 2×2 pills (`0` console errors, `0` page errors, `0` HTTP `>= 400`, zero horizontal overflow; noted transient toast alert copy in Studio stays English).
 - **JUMAH:** Switch between English, Yorùbá, Igbo, and Hausa from the header or mobile menu and try generating Yorùbá/Igbo/Hausa cards in `/studio`; let me know when ready for **Checkpoint 5 (Final Submission Pack)**.
+
+## Non-Blocking Teacher Guide & Multilingual Gemini Read-Aloud (`/api/tts`)
+- **Human feedback:**
+  1. The floating bottom-right Teacher Guide button blocked website content (`"Open in Studio"`, `"Download .pptx"`).
+  2. Read aloud did not play audio reliably across languages (`en`, `yo`, `ig`, `ha`).
+- **Actions:**
+  - Removed the floating bottom-right `.launcherBtn` from `components/TeacherTour.tsx` and `components/TeacherTour.module.css` so nothing floats over buttons or cards. Kept `"Guide"` accessible cleanly inside `<SiteHeader />` (down to `820px`), the mobile drawer (`<= 820px`), and inline in `<SiteFooter />` (`components/SiteFooter.tsx`).
+  - Built `app/api/tts/route.ts` (`POST /api/tts`, Node runtime) powered by verified Gemini TTS (`gemini-3.8-flash-lite-tts` primary, `gemini-3.8-flash-tts` fallback, voice `Kore`) with RIFF/WAV output and a 40-entry in-memory audio cache for English, Yorùbá, Igbo, and Hausa.
+  - Built `lib/ttsClient.ts` managing single-active `HTMLAudioElement` playback, blob URL caching, clean stop/abort on step transitions, and offline `speechSynthesis` fallback (60ms cancel debounce + `resume()`).
+  - Wired `"Read aloud"` / `"Loading voice..."` / `"Stop voice"` across all 4 languages in both `components/TeacherTour.tsx` and full-screen `components/PresentMode.tsx`.
+- **Verification Results:**
+  - `npm run typecheck`: exit 0
+  - `npm run lint`: exit 0
+  - `npm test`: `23/23` passed across 5 files
+  - `npm run build`: exit 0 (`ƒ /api/tts` listed cleanly)
+  - Live `POST /api/tts` audio output checks across all 4 languages:
+    - `EN`: HTTP `200`, `audio/wav` (`RIFF`, `408,080` bytes, `4.2s`)
+    - `YO`: HTTP `200`, `audio/wav` (`RIFF`, `165,680` bytes, `2.3s`)
+    - `IG`: HTTP `200`, `audio/wav` (`RIFF`, `477,200` bytes, `3.2s`)
+    - `HA`: HTTP `200`, `audio/wav` (`RIFF`, `138,800` bytes, `2.0s`)
+  - Browser QA (`http://localhost:3000` Desktop `1280x800`): confirmed zero floating guide button over `/` or `/studio`, verified footer inline `"Guide"` button, and tested Yorùbá `"Kà síta"` -> `POST /api/tts` HTTP `200` inside both Teacher Guide and Present Mode (`0` console errors, `0` page errors, `0` HTTP `>= 400`).
+- **JUMAH:** Check that the floating guide button is gone, try `"Guide"` in the navbar/footer, and click `"Read aloud"` in English, Yorùbá, Igbo, or Hausa inside both the Teacher Guide and Present mode! Ready whenever you say for **Checkpoint 5 (Final Submission Pack)**.

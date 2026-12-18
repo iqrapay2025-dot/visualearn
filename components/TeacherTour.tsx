@@ -11,7 +11,7 @@ import React, {
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
-import { LOCALE_META } from "@/lib/i18n";
+import { speakText, stopSpeaking } from "@/lib/ttsClient";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -80,7 +80,7 @@ export function TeacherTour() {
   const [stepIndex, setStepIndex] = useState(0);
   const [showWelcomePrompt, setShowWelcomePrompt] = useState(false);
   const [targetRect, setTargetRect] = useState<TargetRect | null>(null);
-  const [speaking, setSpeaking] = useState(false);
+  const [voiceState, setVoiceState] = useState<"idle" | "loading" | "playing">("idle");
   const [viewportWidth, setViewportWidth] = useState(1024);
   const [viewportHeight, setViewportHeight] = useState(800);
 
@@ -102,10 +102,8 @@ export function TeacherTour() {
   const currentStep = steps[Math.min(stepIndex, steps.length - 1)] || steps[0];
 
   const stopSpeech = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    setSpeaking(false);
+    stopSpeaking();
+    setVoiceState("idle");
   }, []);
 
   const markSeen = useCallback(() => {
@@ -257,21 +255,18 @@ export function TeacherTour() {
   }, [stopSpeech]);
 
   function handleSpeak() {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    if (speaking) {
+    if (voiceState !== "idle") {
       stopSpeech();
       return;
     }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(
-      `${currentStep.title}. ${currentStep.body}`
-    );
-    utterance.lang = LOCALE_META[locale].speechLang;
-    utterance.rate = 0.96;
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    setSpeaking(true);
-    window.speechSynthesis.speak(utterance);
+    void speakText({
+      text: `${currentStep.title}. ${currentStep.body}`,
+      language: locale,
+      onLoading: () => setVoiceState("loading"),
+      onPlaying: () => setVoiceState("playing"),
+      onEnd: () => setVoiceState("idle"),
+      onError: () => setVoiceState("idle"),
+    });
   }
 
   function handleNext() {
@@ -299,7 +294,6 @@ export function TeacherTour() {
   if (!mounted) return null;
 
   const isMobile = viewportWidth <= 640;
-  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 
   // Position desktop popover near target without overflowing viewport
   let popoverStyle: React.CSSProperties | undefined;
@@ -327,7 +321,7 @@ export function TeacherTour() {
 
   return createPortal(
     <>
-      {/* Gentle first-visit floating greeting prompt */}
+      {/* Gentle first-visit floating greeting prompt (never blocks header/footer after dismiss) */}
       {!tourOpen && showWelcomePrompt && (
         <div
           className={`${styles.welcomeToast} no-print`}
@@ -363,26 +357,6 @@ export function TeacherTour() {
             </button>
           </div>
         </div>
-      )}
-
-      {/* Subtle persistent launcher button when tour & welcome prompt are closed */}
-      {!tourOpen && !showWelcomePrompt && (
-        <button
-          type="button"
-          onClick={() => {
-            if (pathname === "/" || pathname?.startsWith("/studio")) {
-              startTour(0);
-            } else {
-              markSeen();
-              router.push("/studio?tour=1");
-            }
-          }}
-          className={`${styles.launcherBtn} no-print`}
-          aria-label={t.tour.launcherLabel}
-        >
-          <CompassIcon size={16} />
-          <span>{t.tour.launcherLabel}</span>
-        </button>
       )}
 
       {/* Interactive Spotlight Tour Overlay */}
@@ -425,18 +399,22 @@ export function TeacherTour() {
             <div className={styles.guideTop}>
               <span className={styles.badge}>{currentStep.badge}</span>
               <div className={styles.topControls}>
-                {canSpeak && (
-                  <button
-                    type="button"
-                    onClick={handleSpeak}
-                    className={`${styles.speakBtn} ${speaking ? styles.speakActive : ""}`}
-                    aria-label={speaking ? "Stop reading aloud" : "Read this step aloud"}
-                    title={speaking ? "Stop voice" : "Read aloud"}
-                  >
-                    <VolumeIcon size={15} />
-                    <span>{speaking ? t.tour.stopVoice : t.tour.readAloud}</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={handleSpeak}
+                  className={`${styles.speakBtn} ${voiceState !== "idle" ? styles.speakActive : ""}`}
+                  aria-label={voiceState !== "idle" ? t.tour.stopVoice : t.tour.readAloud}
+                  title={voiceState !== "idle" ? t.tour.stopVoice : t.tour.readAloud}
+                >
+                  <VolumeIcon size={15} />
+                  <span>
+                    {voiceState === "loading"
+                      ? t.tour.loadingVoice
+                      : voiceState === "playing"
+                        ? t.tour.stopVoice
+                        : t.tour.readAloud}
+                  </span>
+                </button>
                 <button
                   type="button"
                   onClick={closeTour}

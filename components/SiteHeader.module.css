@@ -347,7 +347,7 @@
   }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 820px) {
   .guideBtn {
     display: none;
   }
