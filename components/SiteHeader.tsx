@@ -18,12 +18,6 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Close drawer cleanly on route change
-  useEffect(() => {
-    const t = window.setTimeout(() => setDrawerOpen(false), 0);
-    return () => window.clearTimeout(t);
-  }, [pathname]);
-
   // Escape key & scroll lock while drawer is open
   useEffect(() => {
     if (!drawerOpen) return;

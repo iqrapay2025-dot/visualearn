@@ -1,7 +1,7 @@
-import React, { Suspense } from "react";
+import React from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { StudioClient } from "@/components/StudioClient";
+import { VisualLearnApp } from "@/components/VisualLearnApp";
 import { Reveal } from "@/components/Reveal";
 import {
   CheckCircleIcon,
@@ -46,9 +46,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <Suspense fallback={<div className={styles.loadingBox}>Loading tool...</div>}>
-            <StudioClient embedded />
-          </Suspense>
+          <VisualLearnApp embedded />
         </section>
 
         {/* Below-the-tool Copy Sections (under 150 words total) */}

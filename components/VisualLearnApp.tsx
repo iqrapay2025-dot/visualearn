@@ -51,6 +51,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
 
   // Restore last cards or apply requested sample param safely after mount
   useEffect(() => {
+    const delay = initialSample ? 0 : 120;
     const timer = window.setTimeout(() => {
       if (initialSample === "offline") {
         const sample = SAMPLE_NOTES[0];
@@ -100,7 +101,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
       } catch {
         // Ignore storage errors (private browsing or quota)
       }
-    }, 0);
+    }, delay);
     return () => window.clearTimeout(timer);
   }, [initialSample]);
 
