@@ -113,9 +113,11 @@
 .noteBtn,
 .primaryPill,
 .navyPill {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   border-radius: 999px;
   padding: 10px 18px;
   font-size: 14px;
@@ -202,8 +204,16 @@
   letter-spacing: 0.05em;
 }
 
-.miniEmoji {
-  font-size: 32px;
+.miniIconBadge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background-color: var(--yellow-100);
+  color: var(--navy-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0;
 }
 
 .miniTitle {
@@ -237,14 +247,28 @@
 }
 
 .hostileTag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background-color: var(--orange-700);
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 4px 10px;
   border-radius: 999px;
   margin-bottom: 8px;
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: 24px 16px 48px;
+    gap: 28px;
+  }
+
+  .notesGrid,
+  .offlineGrid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .hostileText {

@@ -42,8 +42,8 @@
     border-color: var(--border-strong);
   }
 
-  .card:hover .emoji {
-    transform: scale(1.08) rotate(3deg);
+  .card:hover .iconBadge {
+    transform: scale(1.06) rotate(3deg);
   }
 }
 
@@ -53,8 +53,8 @@
   border-color: var(--focus-ring);
 }
 
-.card:focus-visible .emoji {
-  transform: scale(1.08) rotate(3deg);
+.card:focus-visible .iconBadge {
+  transform: scale(1.06) rotate(3deg);
 }
 
 .band {
@@ -123,7 +123,7 @@
   padding: 18px 18px 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   flex: 1;
 }
 
@@ -133,11 +133,39 @@
   justify-content: space-between;
 }
 
-.emoji {
-  font-size: 42px;
-  line-height: 1.1;
-  display: inline-block;
+.iconBadge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: transform var(--dur-base) var(--ease-out);
+}
+
+.icon_do {
+  background-color: #E6F4EA;
+  color: #135E29;
+}
+
+.icon_dont {
+  background-color: var(--orange-50);
+  color: var(--orange-700);
+}
+
+.icon_fact {
+  background-color: var(--navy-50);
+  color: var(--navy-700);
+}
+
+.icon_step {
+  background-color: var(--yellow-100);
+  color: var(--navy-700);
+}
+
+.icon_vocab {
+  background-color: var(--navy-50);
+  color: var(--navy-500);
 }
 
 .cardNum {
@@ -168,7 +196,7 @@
 }
 
 .quote {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-secondary);
   font-style: italic;
   display: -webkit-box;
@@ -187,12 +215,17 @@
 .btnApprovedDone,
 .btnSave,
 .btnGhost {
+  min-height: 40px;
   border-radius: 999px;
-  padding: 7px 14px;
+  padding: 8px 14px;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   transition:
     transform var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out);
@@ -259,7 +292,7 @@
 
 .editRow {
   display: grid;
-  grid-template-columns: 1fr 88px;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
@@ -300,8 +333,8 @@
     transform: none;
   }
 
-  .card:hover .emoji,
-  .card:focus-visible .emoji {
+  .card:hover .iconBadge,
+  .card:focus-visible .iconBadge {
     transform: none;
   }
 }

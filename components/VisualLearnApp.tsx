@@ -4,6 +4,13 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CardGrid } from "@/components/CardGrid";
 import { PresentMode } from "@/components/PresentMode";
 import {
+  CardVisualIcon,
+  CloseIcon,
+  MonitorIcon,
+  PrinterIcon,
+  UploadIcon,
+} from "@/components/Icons";
+import {
   LEVELS,
   OFFLINE_SAMPLE_CARDS,
   SAMPLE_NOTES,
@@ -274,8 +281,8 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
             Turn your lesson note into picture cards
           </h1>
           <p className={styles.subtitle}>
-            Paste your lesson note or upload a <code>.txt</code> file, review every card, and
-            project or print A4 handouts for your class.
+            Paste what you plan to teach or upload a <code>.txt</code> file, check each
+            card, then show on one screen or print on A4 paper.
           </p>
         </section>
 
@@ -314,7 +321,7 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
             </div>
 
             <div className={styles.sampleBar}>
-              <span className={styles.sampleBarLabel}>Quick fill sample:</span>
+              <span className={styles.sampleBarLabel}>Quick sample note:</span>
               <div className={styles.sampleChips}>
                 {SAMPLE_NOTES.map((sample) => (
                   <button
@@ -330,7 +337,7 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
             </div>
 
             <label className={styles.field}>
-              <span className={styles.labelText}>Teacher&apos;s lesson note</span>
+              <span className={styles.labelText}>Your lesson note</span>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
@@ -342,8 +349,8 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
 
             <div className={styles.noteMetaRow}>
               <p className={styles.privacyHint}>
-                Only facts in your note are used. Please use sample or non-sensitive material (no
-                pupil personal data).
+                Only facts in your note are used. Please use sample notes only (no student
+                names or private details).
               </p>
               <span className={styles.charCount}>{note.length} chars</span>
             </div>
@@ -392,7 +399,8 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
                 onClick={() => fileInputRef.current?.click()}
                 className={styles.outlineBtn}
               >
-                Upload .txt
+                <UploadIcon size={16} />
+                <span>Upload .txt</span>
               </button>
             </div>
           </form>
@@ -426,14 +434,16 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
                   onClick={() => setIsPresenting(true)}
                   className={styles.secondaryBtn}
                 >
-                  Present
+                  <MonitorIcon size={16} />
+                  <span>Present</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
                   className={styles.navyBtn}
                 >
-                  Print cards
+                  <PrinterIcon size={16} />
+                  <span>Print cards</span>
                 </button>
               </div>
             </div>
@@ -462,7 +472,7 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
             className={styles.toastClose}
             aria-label="Close message"
           >
-            ✕
+            <CloseIcon size={16} />
           </button>
         </div>
       )}
@@ -499,7 +509,14 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
                         {card.approved ? "Approved" : "Check before use"}
                       </span>
                     </div>
-                    <div className={styles.printEmoji}>{card.emoji}</div>
+                    <div className={styles.printIconWrap}>
+                      <CardVisualIcon
+                        type={card.type}
+                        title={card.title}
+                        iconKey={card.emoji}
+                        size={42}
+                      />
+                    </div>
                     <div className={styles.printTitle}>{card.title}</div>
                     <div className={styles.printText}>{card.text}</div>
                     <div className={styles.printQuote}>

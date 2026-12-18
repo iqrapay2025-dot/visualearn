@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { LessonCard } from "@/lib/validate";
+import { ArrowLeftIcon, ArrowRightIcon, CardVisualIcon } from "@/components/Icons";
 import styles from "./PresentMode.module.css";
 
 interface PresentModeProps {
@@ -98,8 +99,13 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
               <span className={styles.unapprovedWarn}>Check before use</span>
             )}
           </div>
-          <div className={styles.slideEmoji} aria-hidden="true">
-            {card.emoji}
+          <div className={styles.slideIconWrap} aria-hidden="true">
+            <CardVisualIcon
+              type={card.type}
+              title={card.title}
+              iconKey={card.emoji}
+              size={56}
+            />
           </div>
           <h2 className={styles.slideTitle}>{card.title}</h2>
           <p className={styles.slideText}>{card.text}</p>
@@ -113,7 +119,8 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
           disabled={index === 0}
           className={styles.navBtn}
         >
-          ← Previous
+          <ArrowLeftIcon size={18} />
+          <span>Previous</span>
         </button>
         <div className={styles.dots} aria-hidden="true">
           {cards.map((c, i) => (
@@ -129,7 +136,8 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
           disabled={index === cards.length - 1}
           className={styles.navBtn}
         >
-          Next →
+          <span>Next</span>
+          <ArrowRightIcon size={18} />
         </button>
       </div>
     </div>

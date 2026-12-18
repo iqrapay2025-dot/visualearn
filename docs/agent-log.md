@@ -55,3 +55,16 @@
   - Aligned `/studio`, `/samples`, `/about`, and `CardGrid` to the same hairline editorial style.
 - **Verification:** `npm run typecheck`, `npm run lint`, `npm test` (7/7), and `npm run build` all exited 0.
 - **Status:** Stopped at Checkpoint 4 for Jumah's visual & copy approval at `http://localhost:3000` before deploying to Vercel.
+
+## Checkpoint 4 Polish — Flat Icons, Plain Language, Clean Hero & Mobile Responsiveness
+- **Human feedback:** Asked to (1) remove all `✦` and sparkles, (2) replace all 3D icons with flat icons, (3) fix/remove broken `oer4nosp.col.org` link, (4) improve mobile/multi-screen responsiveness, (5) verify metrics (`14` / `13+` subjects, `< 10s`, `100%` quote-verified), (6) remove vertical grid lines in Hero, and (7) make copy plain and UI product-grade.
+- **Checks run before editing:**
+  - `Invoke-WebRequest https://oer4nosp.col.org/` failed with DNS error (`The remote name could not be resolved: 'oer4nosp.col.org'`). Removed broken link from `app/about/page.tsx`.
+  - Live `POST http://localhost:3000/api/cards` timing check on Sample 1: HTTP 200 in `8238ms` (`gemini-3.5-flash-lite`, `4` cards, `0` dropped).
+  - Verified subject list in `lib/constants.ts`: 13 NERDC subjects + `Other` (updated metric on Home to `13+`).
+- **Action:**
+  - Created `components/Icons.tsx` with flat 2px-stroke SVG icons and `CardVisualIcon` + `ICON_CHOICES` picker; removed all OS 3D emojis across Home, Studio, CardGrid, PresentMode, Samples, About, Print view, and `lib/constants.ts`.
+  - Removed all `✦` / sparkle characters and removed hero vertical grid lines (`app/home.module.css`).
+  - Simplified all page copy to plain everyday English; added `<= 640px` 2x2 grid fallbacks for card fans, `>= 44px` button tap targets, and responsive layouts across all 4 routes.
+- **Verification:** `Unwanted matches: 0`, `npm run typecheck`, `npm run lint`, `npm test` (7/7), and `npm run build` all exited `0`.
+- **Status:** Ready at `http://localhost:3000` for Jumah's Checkpoint 4 sign-off before Vercel deployment.

@@ -63,7 +63,7 @@ export const OFFLINE_SAMPLE_CARDS: LessonCard[] = [
   {
     id: "offline-1",
     type: "step",
-    emoji: "👀",
+    emoji: "eye",
     title: "Look before crossing",
     text: "Look left and right before you cross any road.",
     source_quote: "Look left and right before crossing",
@@ -72,7 +72,7 @@ export const OFFLINE_SAMPLE_CARDS: LessonCard[] = [
   {
     id: "offline-2",
     type: "do",
-    emoji: "🦓",
+    emoji: "road",
     title: "Use zebra crossing",
     text: "Always cross the road at the zebra crossing.",
     source_quote: "Use the zebra crossing",
@@ -81,7 +81,7 @@ export const OFFLINE_SAMPLE_CARDS: LessonCard[] = [
   {
     id: "offline-3",
     type: "dont",
-    emoji: "🚫",
+    emoji: "ban",
     title: "Never play on road",
     text: "Do not play games on or near the road.",
     source_quote: "Do not play on the road",
@@ -90,7 +90,7 @@ export const OFFLINE_SAMPLE_CARDS: LessonCard[] = [
   {
     id: "offline-4",
     type: "do",
-    emoji: "🦺",
+    emoji: "shield",
     title: "Wear bright clothes",
     text: "Wear bright clothes at night so drivers see you.",
     source_quote: "Wear bright clothes at night",

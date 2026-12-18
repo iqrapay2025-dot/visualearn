@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { CARD_TYPES, type CardType, type LessonCard } from "@/lib/validate";
+import { CardVisualIcon, CheckIcon, EditIcon, ICON_CHOICES } from "@/components/Icons";
 import styles from "./CardGrid.module.css";
 
 interface CardGridProps {
@@ -13,7 +14,7 @@ interface CardGridProps {
 
 const TYPE_LABELS: Record<CardType, string> = {
   do: "Do",
-  dont: "Don't",
+  dont: "Do not",
   fact: "Fact",
   step: "Step",
   vocab: "Word",
@@ -27,14 +28,15 @@ export function CardGrid({
 }: CardGridProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftType, setDraftType] = useState<CardType>("fact");
-  const [draftEmoji, setDraftEmoji] = useState("");
+  const [draftIcon, setDraftIcon] = useState("auto");
   const [draftTitle, setDraftTitle] = useState("");
   const [draftText, setDraftText] = useState("");
 
   function startEdit(card: LessonCard) {
     setEditingId(card.id);
     setDraftType(card.type);
-    setDraftEmoji(card.emoji);
+    const known = ICON_CHOICES.some((c) => c.key === card.emoji);
+    setDraftIcon(known ? card.emoji : "auto");
     setDraftTitle(card.title);
     setDraftText(card.text);
   }
@@ -42,7 +44,7 @@ export function CardGrid({
   function saveEdit(id: string) {
     onUpdateCard(id, {
       type: draftType,
-      emoji: draftEmoji.trim() || "📘",
+      emoji: draftIcon,
       title: draftTitle.trim() || "Lesson point",
       text: draftText.trim() || "Check your lesson note.",
     });
@@ -81,7 +83,7 @@ export function CardGrid({
               >
                 <div className={styles.editRow}>
                   <label className={styles.editLabel}>
-                    Type
+                    Card type
                     <select
                       value={draftType}
                       onChange={(e) => setDraftType(e.target.value as CardType)}
@@ -95,14 +97,18 @@ export function CardGrid({
                     </select>
                   </label>
                   <label className={styles.editLabel}>
-                    Icon
-                    <input
-                      type="text"
-                      value={draftEmoji}
-                      onChange={(e) => setDraftEmoji(e.target.value)}
-                      maxLength={8}
+                    Picture icon
+                    <select
+                      value={draftIcon}
+                      onChange={(e) => setDraftIcon(e.target.value)}
                       className={styles.editInput}
-                    />
+                    >
+                      {ICON_CHOICES.map((opt) => (
+                        <option key={opt.key} value={opt.key}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                 </div>
 
@@ -147,8 +153,13 @@ export function CardGrid({
               <>
                 <div className={styles.body}>
                   <div className={styles.emojiRow}>
-                    <span className={styles.emoji} aria-hidden="true">
-                      {card.emoji}
+                    <span className={`${styles.iconBadge} ${styles[`icon_${card.type}`]}`}>
+                      <CardVisualIcon
+                        type={card.type}
+                        title={card.title}
+                        iconKey={card.emoji}
+                        size={26}
+                      />
                     </span>
                     <span className={styles.cardNum}>#{index + 1}</span>
                   </div>
@@ -158,7 +169,7 @@ export function CardGrid({
 
                 <div className={styles.footer}>
                   <p className={styles.quote} title={`From your note: "${card.source_quote}"`}>
-                    From note: &ldquo;{card.source_quote}&rdquo;
+                    From your note: &ldquo;{card.source_quote}&rdquo;
                   </p>
                   <div className={styles.actions}>
                     <button
@@ -166,7 +177,8 @@ export function CardGrid({
                       onClick={() => startEdit(card)}
                       className={styles.btnEdit}
                     >
-                      Edit
+                      <EditIcon size={15} />
+                      <span>Edit</span>
                     </button>
                     <button
                       type="button"
@@ -174,7 +186,14 @@ export function CardGrid({
                       className={card.approved ? styles.btnApprovedDone : styles.btnApprove}
                       aria-pressed={card.approved}
                     >
-                      {card.approved ? "Approved ✓" : "Approved"}
+                      {card.approved ? (
+                        <>
+                          <CheckIcon size={15} />
+                          <span>Approved</span>
+                        </>
+                      ) : (
+                        <span>Approved</span>
+                      )}
                     </button>
                   </div>
                 </div>

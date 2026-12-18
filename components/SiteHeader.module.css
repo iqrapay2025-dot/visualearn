@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background-color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -10,12 +10,12 @@
 .inner {
   max-width: 1160px;
   margin: 0 auto;
-  height: 74px;
-  padding: 0 24px;
+  min-height: 74px;
+  padding: 10px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 
 .brand {
@@ -24,6 +24,7 @@
   gap: 9px;
   color: var(--text-primary);
   background-image: none;
+  flex-shrink: 0;
 }
 
 .logo {
@@ -47,12 +48,13 @@
 }
 
 .navLink {
-  padding: 6px 16px;
+  padding: 8px 16px;
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
   color: var(--text-secondary);
   background-image: none;
+  white-space: nowrap;
   transition:
     background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
@@ -73,13 +75,15 @@
 .ctaGroup {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .textLink {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .ctaWrap {
@@ -91,23 +95,22 @@
 }
 
 .primaryPill {
-  padding: 8px 18px;
+  padding: 9px 18px;
   border-radius: 999px;
   font-size: 14px;
   font-weight: 700;
   background-color: var(--orange-500);
   color: var(--navy-700);
+  white-space: nowrap;
 }
 
 .arrowCircle {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
   background-color: var(--orange-500);
   color: var(--navy-700);
 }
@@ -129,7 +132,7 @@
 
 @media (prefers-color-scheme: dark) {
   .header {
-    background-color: rgba(10, 21, 48, 0.9);
+    background-color: rgba(10, 21, 48, 0.92);
   }
 
   .navLinkActive {
@@ -140,21 +143,31 @@
 
 @media (max-width: 860px) {
   .inner {
-    height: auto;
-    padding: 12px 20px;
+    padding: 10px 16px;
     flex-wrap: wrap;
   }
 
   .navPill {
     order: 3;
     width: 100%;
-    justify-content: center;
+    justify-content: space-between;
+  }
+
+  .navLink {
+    flex: 1;
+    text-align: center;
+    padding: 9px 10px;
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 480px) {
   .textLink,
   .arrowCircle {
     display: none;
+  }
+
+  .primaryPill {
+    padding: 9px 14px;
+    font-size: 13px;
   }
 }

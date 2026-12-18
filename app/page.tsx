@@ -2,15 +2,30 @@ import React from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  BookOpenIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  EditIcon,
+  EyeIcon,
+  LeafIcon,
+  MonitorIcon,
+  PrinterIcon,
+  RoadIcon,
+  ShieldCheckIcon,
+  XCircleIcon,
+} from "@/components/Icons";
 import styles from "./home.module.css";
 
 const STRIP_ITEMS = [
-  "Source-Checked Quotes",
-  "Teacher Approval Gate",
-  "40px+ Projector Mode",
-  "A4 4-Up Print Ready",
-  "Works Offline",
-  "No Pupil Phones Needed",
+  "Only uses what you wrote",
+  "You check every card first",
+  "Big text for one screen",
+  "4 cards per A4 page",
+  "Works without internet",
+  "No student phones needed",
 ];
 
 export default function HomePage() {
@@ -19,84 +34,85 @@ export default function HomePage() {
       <SiteHeader />
 
       <main id="main-content" className={styles.main}>
-        {/* Hero Section (Swiss vertical hairline grid + asymmetric editorial composition) */}
+        {/* Hero Section: Clean canvas (no vertical grid lines) */}
         <section className={styles.heroSection} aria-labelledby="home-h1">
           <div className={styles.heroContainer}>
             <div className={styles.heroLeft}>
               <h1 id="home-h1" className={styles.h1}>
-                Turn Any Lesson Note Into Visual{" "}
+                Turn Your Lesson Note Into{" "}
                 <span className={styles.h1Line}>
                   Picture Cards{" "}
-                  <span className={styles.inlinePill}>14 NERDC Subjects</span>
+                  <span className={styles.inlinePill}>13+ School Subjects</span>
                 </span>
               </h1>
 
+              <p className={styles.heroSub}>
+                Paste what you want to teach. Get simple cards you can check, show on one
+                screen, or print on A4 paper. Students do not need phones.
+              </p>
+
               <div className={styles.heroCtas}>
                 <Link href="/studio" className={styles.btnDark}>
-                  Open Studio <span aria-hidden="true">→</span>
+                  <span>Open Studio</span>
+                  <ArrowRightIcon size={16} />
                 </Link>
                 <Link href="/studio?sample=offline" className={styles.btnHairline}>
-                  Try sample <span aria-hidden="true">↗</span>
+                  <span>Try sample</span>
+                  <ArrowUpRightIcon size={16} />
                 </Link>
               </div>
 
               <div className={styles.heroStatRow}>
                 <div className={styles.heroDots} aria-hidden="true">
-                  <span className={styles.dotNavy}>👀</span>
-                  <span className={styles.dotYellow}>🌱</span>
-                  <span className={styles.dotOrange}>🕌</span>
+                  <span className={styles.dotNavy}>
+                    <EyeIcon size={15} />
+                  </span>
+                  <span className={styles.dotYellow}>
+                    <LeafIcon size={15} />
+                  </span>
+                  <span className={styles.dotOrange}>
+                    <BookOpenIcon size={15} />
+                  </span>
                 </div>
                 <div>
-                  <div className={styles.statBig}>4–8 Cards</div>
+                  <div className={styles.statBig}>4 to 8 Cards</div>
                   <p className={styles.statSub}>
-                    Grounded strictly in your note and reviewed by you before class.
+                    Every card uses only facts from your note, checked by you before class.
                   </p>
                 </div>
               </div>
             </div>
 
             <div className={styles.heroRight}>
-              <p className={styles.heroIntro}>
-                Built for Nigerian primary and secondary classrooms—paste a note once,
-                review every card, and project on one screen or print on A4.
-              </p>
-
               <div className={styles.heroArtStage} aria-hidden="true">
-                {/* Subtle curved dashed accent & sparkles */}
-                <svg
-                  className={styles.heroSwoosh}
-                  viewBox="0 0 120 90"
-                  fill="none"
-                >
-                  <path
-                    d="M8 72 C 42 86, 56 32, 96 24"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeDasharray="4 4"
-                  />
-                  <circle cx="98" cy="23" r="4" fill="#EC664B" />
-                </svg>
-
                 <div className={styles.peachBackdrop}>
                   <div className={styles.cardFan}>
                     <div className={`${styles.fanCard} ${styles.fanYellow}`}>
                       <span className={styles.fanTag}>FACT</span>
-                      <span className={styles.fanEmoji}>🌱</span>
+                      <span className={styles.fanIconWrap}>
+                        <LeafIcon size={26} />
+                      </span>
                       <strong>Roots Take Water</strong>
                     </div>
                     <div className={`${styles.fanCard} ${styles.fanSoft}`}>
                       <span className={styles.fanTag}>STEP</span>
-                      <span className={styles.fanEmoji}>👀</span>
+                      <span className={styles.fanIconWrap}>
+                        <EyeIcon size={26} />
+                      </span>
                       <strong>Look Left &amp; Right</strong>
                     </div>
                     <div className={`${styles.fanCard} ${styles.fanOrange}`}>
                       <span className={styles.fanTag}>DO</span>
-                      <span className={styles.fanEmoji}>🦓</span>
-                      <strong>Zebra Crossing</strong>
+                      <span className={styles.fanIconWrap}>
+                        <RoadIcon size={26} />
+                      </span>
+                      <strong>Use Zebra Crossing</strong>
                     </div>
                     <div className={`${styles.fanCard} ${styles.fanNavy}`}>
-                      <span className={styles.fanTagLight}>DON&apos;T</span>
-                      <span className={styles.fanEmoji}>🚫</span>
+                      <span className={styles.fanTagLight}>DO NOT</span>
+                      <span className={styles.fanIconWrapLight}>
+                        <XCircleIcon size={26} />
+                      </span>
                       <strong>Play on Road</strong>
                     </div>
                   </div>
@@ -106,23 +122,21 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Crisp 1px-bordered horizontal strip */}
-        <section className={styles.stripSection} aria-label="Classroom highlights">
+        {/* Clean 1px-bordered horizontal strip (no sparkles) */}
+        <section className={styles.stripSection} aria-label="Classroom benefits">
           <div className={styles.stripInner}>
             {STRIP_ITEMS.map((item, i) => (
               <React.Fragment key={item}>
                 <span className={styles.stripItem}>{item}</span>
                 {i < STRIP_ITEMS.length - 1 && (
-                  <span className={styles.stripStar} aria-hidden="true">
-                    ✦
-                  </span>
+                  <span className={styles.stripDot} aria-hidden="true" />
                 )}
               </React.Fragment>
             ))}
           </div>
         </section>
 
-        {/* Bento Features Section (2 + 1 + 3 Finex Grid) */}
+        {/* Bento Features Section */}
         <section className={styles.featuresSection} aria-labelledby="features-h2">
           <div className={styles.watermarkHeader}>
             <span className={styles.watermark} aria-hidden="true">
@@ -130,39 +144,40 @@ export default function HomePage() {
             </span>
             <div className={styles.splitHeader}>
               <h2 id="features-h2" className={styles.h2}>
-                Feel the best workflow for classroom notes
+                Everything a teacher needs before class
               </h2>
               <p className={styles.splitDesc}>
-                Empower teachers to turn any scheme-of-work note into verified,
-                projector-ready picture cards in seconds.
+                No hard AI words to learn. Just paste your note, check the cards, and
+                teach.
               </p>
             </div>
           </div>
 
           <div className={styles.bentoWrap}>
-            {/* Row 1: Two large pastel cards */}
+            {/* Row 1: Two tall pastel cards */}
             <div className={styles.bentoRowTwo}>
               <article className={`${styles.bentoTile} ${styles.tileYellow}`}>
                 <span className={styles.tileIcon} aria-hidden="true">
-                  ✓
+                  <ShieldCheckIcon size={18} />
                 </span>
                 <h3 className={styles.tileTitle}>
-                  Source-checked cards from your note
+                  Uses only what is in your note
                 </h3>
                 <p className={styles.tileBody}>
-                  Every card copies a short phrase from your text as{" "}
-                  <code>source_quote</code>. Anything outside your note is dropped before
-                  reaching your screen.
+                  Each card copies a short line from your own note. If the AI tries to add
+                  outside facts, the server removes it automatically.
                 </p>
 
                 <div className={styles.tileVisualCards} aria-hidden="true">
                   <div className={styles.mockDarkCard}>
-                    <span className={styles.mockLabel}>VERIFIED QUOTE</span>
+                    <span className={styles.mockLabel}>FROM YOUR NOTE</span>
                     <strong>&ldquo;Use the zebra crossing.&rdquo;</strong>
-                    <span>Matched in teacher&apos;s note</span>
+                    <span>Found word-for-word in note</span>
                   </div>
                   <div className={styles.mockLightCard}>
-                    <span className={styles.mockEmoji}>🦓</span>
+                    <span className={styles.mockFlatIcon}>
+                      <RoadIcon size={22} />
+                    </span>
                     <strong>Use zebra crossing</strong>
                     <span>Civic Education · Primary 4-6</span>
                   </div>
@@ -171,22 +186,22 @@ export default function HomePage() {
 
               <article className={`${styles.bentoTile} ${styles.tileBlue}`}>
                 <span className={styles.tileIcon} aria-hidden="true">
-                  ✎
+                  <EditIcon size={18} />
                 </span>
                 <h3 className={styles.tileTitle}>
-                  Teacher edits and approves every card
+                  You edit and approve every card
                 </h3>
                 <p className={styles.tileBody}>
-                  Every card starts as &ldquo;Check before use&rdquo; so you stay in control
-                  of wording, icons, and classroom accuracy before pupils see anything.
+                  Every card shows &ldquo;Check before use&rdquo; until you fix any word
+                  you want and tap Approved.
                 </p>
 
                 <div className={styles.tileStatusMock} aria-hidden="true">
                   <div className={styles.mockStatusHeader}>
-                    <span className={styles.mockPillActive}>Approved ✓</span>
+                    <span className={styles.mockPillActive}>Approved</span>
                     <span className={styles.mockPillMuted}>Check before use</span>
                   </div>
-                  <div className={styles.mockBigNum}>4 of 4 Cards</div>
+                  <div className={styles.mockBigNum}>4 of 4 Cards Ready</div>
                   <div className={styles.mockBars}>
                     <span style={{ height: "44%" }} />
                     <span style={{ height: "68%" }} />
@@ -202,21 +217,24 @@ export default function HomePage() {
             <article className={`${styles.bentoWide} ${styles.tilePeach}`}>
               <div className={styles.bentoWideLeft}>
                 <span className={styles.tileIcon} aria-hidden="true">
-                  ⎙
+                  <MonitorIcon size={18} />
                 </span>
                 <h3 className={styles.tileTitle}>
-                  Project full-screen or print on A4 paper
+                  Show on one big screen or print on A4 paper
                 </h3>
                 <p className={styles.tileBody}>
-                  Switch to 40px+ Present mode for one shared projector or laptop, or print
-                  clean 4-up A4 sheets with zero browser clutter.
+                  Turn on Present mode to show one big card at a time on a laptop or
+                  projector, or print 4 clean cards on one A4 sheet.
                 </p>
               </div>
               <div className={styles.bentoWideVisual} aria-hidden="true">
                 <div className={styles.wideSlideCard}>
-                  <span className={styles.wideSlideTag}>PRESENT MODE · 40PX+</span>
-                  <strong>👀 Look Before Crossing</strong>
-                  <span>Arrow keys or swipe to advance</span>
+                  <span className={styles.wideSlideTag}>BIG SCREEN MODE</span>
+                  <strong className={styles.wideSlideHeading}>
+                    <EyeIcon size={18} />
+                    <span>Look Before Crossing</span>
+                  </strong>
+                  <span>Use arrow keys or swipe left and right</span>
                 </div>
                 <div className={styles.widePrintMini}>
                   <span>A4 · 1</span>
@@ -230,9 +248,9 @@ export default function HomePage() {
             {/* Row 3: Three compact colour cards */}
             <div className={styles.bentoRowThree}>
               <article className={`${styles.bentoSmall} ${styles.tileSoftYellow}`}>
-                <h3 className={styles.smallTitle}>14 NERDC subjects ready</h3>
+                <h3 className={styles.smallTitle}>Works for any subject</h3>
                 <p className={styles.smallBody}>
-                  From Primary 1–3 to SSS 1–3, using your own scheme of work.
+                  Pick from 13 Nigerian school subjects plus Other, from Primary 1 to SSS 3.
                 </p>
                 <div className={styles.subjectChips} aria-hidden="true">
                   <span>Civic Ed</span>
@@ -243,69 +261,75 @@ export default function HomePage() {
               </article>
 
               <article className={`${styles.bentoSmall} ${styles.tileOrange}`}>
-                <h3 className={styles.smallTitle}>Zero pupil phones needed</h3>
+                <h3 className={styles.smallTitle}>Students need no phones</h3>
                 <p className={styles.smallBody}>
-                  One teacher device serves the entire classroom—no student logins.
+                  One teacher phone or laptop is enough for the whole class—no student
+                  sign-in.
                 </p>
                 <div className={styles.orangeInnerCard} aria-hidden="true">
-                  <span>Teacher check</span>
-                  <strong>Approved ✓</strong>
+                  <span>Teacher review</span>
+                  <strong className={styles.inlineCheck}>
+                    <CheckIcon size={14} />
+                    <span>Approved</span>
+                  </strong>
                 </div>
               </article>
 
               <article className={`${styles.bentoSmall} ${styles.tileNavy}`}>
                 <h3 className={styles.smallTitleLight}>
-                  Test our offline sample anytime
+                  Works even without internet
                 </h3>
                 <p className={styles.smallBodyLight}>
-                  No Wi-Fi at the board? Load pre-verified Road Safety cards in one click.
+                  Tap Load sample anytime to test cards, Present mode, and A4 print
+                  offline.
                 </p>
                 <Link href="/studio?sample=offline" className={styles.whitePillBtn}>
-                  Load sample <span aria-hidden="true">→</span>
+                  <span>Try offline sample</span>
+                  <ArrowRightIcon size={15} />
                 </Link>
               </article>
             </div>
           </div>
         </section>
 
-        {/* Centered About & Ribbon Showcase (Finex Middle Band) */}
+        {/* Centered About & Ribbon Showcase */}
         <section className={styles.aboutBand} aria-labelledby="about-h2">
           <div className={styles.watermarkCenter}>
             <span className={styles.watermark} aria-hidden="true">
               ABOUT
             </span>
             <h2 id="about-h2" className={styles.h2Center}>
-              Get To Know More About VisualLearn
+              Simple for teachers, safe for students
             </h2>
             <p className={styles.centerLead}>
-              Designed to save teachers prep time while keeping every classroom card
-              strictly faithful to the teacher&apos;s own lesson note.
+              VisualLearn saves teachers prep time while making sure every card matches
+              what the teacher wrote.
             </p>
           </div>
 
           <div className={styles.ribbonStage}>
             <div className={styles.uprightFan} aria-hidden="true">
               <div className={`${styles.upCard} ${styles.upYellow}`}>
-                <span>👀</span>
+                <EyeIcon size={24} />
                 <strong>Look left &amp; right</strong>
               </div>
               <div className={`${styles.upCard} ${styles.upBlue}`}>
-                <span>🦓</span>
+                <RoadIcon size={24} />
                 <strong>Zebra crossing</strong>
               </div>
               <div className={`${styles.upCard} ${styles.upWhite}`}>
-                <span>🌱</span>
+                <LeafIcon size={24} />
                 <strong>Roots take water</strong>
               </div>
               <div className={`${styles.upCard} ${styles.upOrange}`}>
-                <span>🦺</span>
+                <ShieldCheckIcon size={24} />
                 <strong>Bright clothes</strong>
               </div>
             </div>
             <div className={styles.orangeRibbon}>
-              <span>Source-Checked Cards</span>
+              <span>Checked against your note</span>
               <span aria-hidden="true">·</span>
-              <span>Teacher Approved</span>
+              <span>Teacher approves first</span>
               <span aria-hidden="true">·</span>
               <span>Built at Kwara AI Summit 2.0 Hackathon</span>
             </div>
@@ -313,73 +337,93 @@ export default function HomePage() {
 
           <div className={styles.metricsRow}>
             <div className={styles.metricItem}>
-              <div className={styles.metricNum}>14</div>
-              <p className={styles.metricLabel}>NERDC subjects supported</p>
+              <div className={styles.metricNum}>13+</div>
+              <p className={styles.metricLabel}>School subjects (plus Other)</p>
             </div>
             <div className={styles.metricItem}>
               <div className={styles.metricNum}>&lt; 10s</div>
-              <p className={styles.metricLabel}>Note to illustrated cards</p>
+              <p className={styles.metricLabel}>From your note to ready cards</p>
             </div>
             <div className={styles.metricItem}>
               <div className={styles.metricNum}>100%</div>
-              <p className={styles.metricLabel}>Source-quote verified</p>
+              <p className={styles.metricLabel}>Checked against your note</p>
             </div>
           </div>
         </section>
 
-        {/* Bottom 3-Column Editorial Strip (Finex Bottom Row) */}
+        {/* Bottom 3-Column Steps Section */}
         <section className={styles.modesSection} aria-labelledby="modes-h2">
           <div className={styles.modesTop}>
             <div>
               <h2 id="modes-h2" className={styles.h2}>
-                Ready to use in every classroom
+                Three easy steps before class
               </h2>
               <p className={styles.modesSub}>
-                Start free with no sign-up, sample notes ready, and offline fallback built
-                in.
+                Free to use, no account needed, and built for real Nigerian classrooms.
               </p>
             </div>
             <div className={styles.dashedChecklist}>
-              <span>✓ No pupil phones needed</span>
-              <span>✓ No accounts or logins</span>
-              <span>✓ Works offline via sample</span>
-              <span>✓ Free-tier friendly</span>
+              <span className={styles.checkRow}>
+                <CheckCircleIcon size={16} /> No student phones needed
+              </span>
+              <span className={styles.checkRow}>
+                <CheckCircleIcon size={16} /> No sign-up or password
+              </span>
+              <span className={styles.checkRow}>
+                <CheckCircleIcon size={16} /> Offline sample ready
+              </span>
+              <span className={styles.checkRow}>
+                <CheckCircleIcon size={16} /> Free to use
+              </span>
             </div>
           </div>
 
           <div className={styles.modesGrid}>
             <article className={styles.modeCard}>
-              <div className={styles.modeLabel}>Step 01</div>
-              <h3 className={styles.modeTitle}>Paste or Upload</h3>
+              <div className={styles.modeTopIcon}>
+                <EditIcon size={18} />
+                <span>Step 01</span>
+              </div>
+              <h3 className={styles.modeTitle}>Paste or upload note</h3>
               <p className={styles.modeDesc}>
-                Paste your lesson note or upload a <code>.txt</code> file, then pick class
-                level and subject.
+                Paste your lesson note or pick a <code>.txt</code> file, choose your class
+                level and subject, and tap Make cards.
               </p>
               <Link href="/studio" className={styles.modeBtn}>
-                Open Studio <span aria-hidden="true">→</span>
+                <span>Open Studio</span>
+                <ArrowRightIcon size={15} />
               </Link>
             </article>
 
             <article className={styles.modeCard}>
-              <div className={styles.modeLabel}>Step 02</div>
-              <h3 className={styles.modeTitle}>Review &amp; Present</h3>
+              <div className={styles.modeTopIcon}>
+                <MonitorIcon size={18} />
+                <span>Step 02</span>
+              </div>
+              <h3 className={styles.modeTitle}>Check and show in class</h3>
               <p className={styles.modeDesc}>
-                Edit any card inline, tap Approved, and launch 40px+ full-screen Present
-                mode.
+                Edit any card if needed, tap Approved, then tap Present to show big cards
+                one by one on your screen.
               </p>
               <Link href="/samples" className={styles.modeBtn}>
-                View Samples <span aria-hidden="true">→</span>
+                <span>See sample lessons</span>
+                <ArrowRightIcon size={15} />
               </Link>
             </article>
 
             <article className={styles.modeCard}>
-              <div className={styles.modeLabel}>Step 03</div>
-              <h3 className={styles.modeTitle}>Print on A4</h3>
+              <div className={styles.modeTopIcon}>
+                <PrinterIcon size={18} />
+                <span>Step 03</span>
+              </div>
+              <h3 className={styles.modeTitle}>Print on A4 paper</h3>
               <p className={styles.modeDesc}>
-                Print clean 4-cards-per-page A4 handouts with zero browser chrome.
+                Tap Print cards to print 4 clean cards on each A4 page with no buttons or
+                extra clutter.
               </p>
               <Link href="/about" className={styles.modeBtnOutline}>
-                Safety &amp; Docs <span aria-hidden="true">→</span>
+                <span>How we keep it safe</span>
+                <ArrowRightIcon size={15} />
               </Link>
             </article>
           </div>

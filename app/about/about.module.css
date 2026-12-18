@@ -111,9 +111,25 @@
   gap: 18px;
 }
 
-.extLink {
-  color: var(--orange-700);
-  font-weight: 700;
+.panelIcon,
+.panelIconLight {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panelIcon {
+  color: var(--navy-700);
+}
+
+.panelIconLight {
+  color: var(--yellow-500);
+}
+
+@media (prefers-color-scheme: dark) {
+  .panelIcon {
+    color: var(--yellow-500);
+  }
 }
 
 .infoPanelDark {
@@ -132,9 +148,11 @@
 }
 
 .primaryPill {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   border-radius: 999px;
   padding: 10px 20px;
   font-size: 14px;
@@ -145,6 +163,18 @@
   width: fit-content;
   margin-top: auto;
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: 24px 16px 48px;
+    gap: 24px;
+  }
+
+  .safeguardsGrid,
+  .linksRow {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (hover: hover) {

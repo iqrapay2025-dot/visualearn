@@ -202,6 +202,11 @@
 .secondaryBtn,
 .navyBtn,
 .outlineBtn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   border-radius: 999px;
   padding: 11px 22px;
   font-size: 15px;
@@ -405,10 +410,12 @@
   color: #5E291E;
 }
 
-.printEmoji {
-  font-size: 46pt;
-  text-align: center;
-  margin: 10px 0 4px;
+.printIconWrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #14274E;
+  margin: 14px 0 6px;
 }
 
 .printTitle {
@@ -448,6 +455,25 @@
   .navyBtn {
     background-color: var(--yellow-500);
     color: var(--navy-700);
+  }
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: 24px 16px 48px;
+    gap: 22px;
+  }
+
+  .actionRow,
+  .resultsActions {
+    width: 100%;
+  }
+
+  .primaryBtn,
+  .secondaryBtn,
+  .navyBtn,
+  .outlineBtn {
+    flex: 1 1 auto;
   }
 }
 

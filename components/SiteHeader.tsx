@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo, Wordmark } from "@/components/Logo";
+import { ArrowUpRightIcon } from "@/components/Icons";
 import styles from "./SiteHeader.module.css";
 
 const NAV_ITEMS = [
@@ -43,12 +44,12 @@ export function SiteHeader() {
 
         <div className={styles.ctaGroup}>
           <Link href="/studio?sample=offline" className={styles.textLink}>
-            Offline sample
+            Try sample
           </Link>
           <Link href="/studio" className={styles.ctaWrap}>
             <span className={styles.primaryPill}>Make cards</span>
             <span className={styles.arrowCircle} aria-hidden="true">
-              ↗
+              <ArrowUpRightIcon size={15} />
             </span>
           </Link>
         </div>
