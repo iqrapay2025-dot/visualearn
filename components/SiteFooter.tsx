@@ -1,9 +1,14 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { Logo, Wordmark } from "@/components/Logo";
+import { useLanguage } from "@/components/LanguageProvider";
 import styles from "./SiteFooter.module.css";
 
 export function SiteFooter() {
+  const { t } = useLanguage();
+
   return (
     <footer className={`${styles.footer} no-print`}>
       <div className={styles.inner}>
@@ -14,19 +19,16 @@ export function SiteFooter() {
           </Link>
 
           <nav className={styles.linksCol} aria-label="Footer navigation">
-            <Link href="/">Home</Link>
-            <Link href="/studio">Studio</Link>
-            <Link href="/samples">Samples</Link>
-            <Link href="/about">About</Link>
+            <Link href="/">{t.common.navHome}</Link>
+            <Link href="/studio">{t.common.navStudio}</Link>
+            <Link href="/samples">{t.common.navSamples}</Link>
+            <Link href="/about">{t.common.navAbout}</Link>
           </nav>
         </div>
 
         <div className={styles.bottomRow}>
-          <p>
-            Cards are drafts made by AI from your material. Teacher to check. Your files are
-            not saved.
-          </p>
-          <p>Built at the Kwara AI Summit 2.0 AI Hackathon</p>
+          <p>{t.common.footerDisclaimer}</p>
+          <p>{t.common.footerEvent}</p>
         </div>
       </div>
     </footer>

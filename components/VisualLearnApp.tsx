@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { CardGrid } from "@/components/CardGrid";
 import { CustomSelect, type CustomSelectOption } from "@/components/CustomSelect";
+import { useLanguage } from "@/components/LanguageProvider";
 import { OutlineSelector } from "@/components/OutlineSelector";
 import { PresentMode } from "@/components/PresentMode";
 import { TemplatePicker } from "@/components/TemplatePicker";
@@ -66,6 +67,7 @@ interface VisualLearnAppProps {
 }
 
 export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnAppProps) {
+  const { locale, t } = useLanguage();
   const [level, setLevel] = useState<LevelOption>("Primary 4-6");
   const [subject, setSubject] = useState<SubjectOption>("Civic Education");
   const [note, setNote] = useState("");
@@ -246,6 +248,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
           subject,
           level,
           note,
+          language: locale,
         }),
       });
 
@@ -316,6 +319,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
           template: selectedTemplate,
           sectionNames: setLabel ? [setLabel] : sectionNames,
           ...(chosenPoints && chosenPoints.length > 0 ? { selectedPoints: chosenPoints } : {}),
+          language: locale,
         }),
       });
 
@@ -424,11 +428,9 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
             STUDIO
           </span>
           <h1 id="studio-heading" className={styles.h1}>
-            Turn lesson notes into picture cards.
+            {t.studio.h1}
           </h1>
-          <p className={styles.subtitle}>
-            Paste or upload a note. Get cards to project or print. Pupils need no phone.
-          </p>
+          <p className={styles.subtitle}>{t.studio.subtitle}</p>
         </section>
       )}
 
@@ -437,7 +439,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
           <div className={styles.selectors} data-tour="studio-selectors">
             <CustomSelect
               id="studio-level"
-              label="Class level"
+              label={t.studio.classLevelLabel}
               value={level}
               options={LEVEL_OPTIONS}
               onChange={(val) => setLevel(val as LevelOption)}
@@ -446,7 +448,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
 
             <CustomSelect
               id="studio-subject"
-              label="Subject"
+              label={t.studio.subjectLabel}
               value={subject}
               options={SUBJECT_OPTIONS}
               onChange={(val) => setSubject(val as SubjectOption)}
@@ -455,7 +457,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
           </div>
 
           <label className={styles.field} data-tour="studio-note">
-            <span className={styles.labelText}>Lesson note</span>
+            <span className={styles.labelText}>{t.studio.lessonNoteLabel}</span>
             <textarea
               value={note}
               onChange={(e) => {
@@ -467,7 +469,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                 }
               }}
               rows={3}
-              placeholder="Paste your lesson note here (for example: Plants need water, sunlight and air to grow. Roots take in water. Leaves make food using sunlight.)"
+              placeholder={t.studio.lessonNotePlaceholder}
               className={styles.textarea}
             />
           </label>
@@ -481,7 +483,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                 className={styles.dismissBtn}
                 aria-label="Dismiss error"
               >
-                Dismiss
+                {t.common.dismiss}
               </button>
             </div>
           )}
@@ -494,11 +496,11 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
             >
               {isLongNote
                 ? outlineLoading
-                  ? "Finding points..."
-                  : "Choose important points"
+                  ? t.studio.findingPointsBtn
+                  : t.studio.chooseImportantBtn
                 : loading
-                  ? "Making cards..."
-                  : "Make cards"}
+                  ? t.studio.makingCardsBtn
+                  : t.studio.makeCardsBtn}
             </button>
 
             {!isLongNote && note.trim().length >= 15 && (
@@ -508,7 +510,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                 disabled={outlineLoading || loading}
                 className={styles.manualOutlineLink}
               >
-                {outlineLoading ? "Finding points..." : "Choose points manually"}
+                {outlineLoading ? t.studio.findingPointsBtn : t.studio.chooseManuallyLink}
               </button>
             )}
 
@@ -517,7 +519,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
               onClick={handleLoadOfflineSample}
               className={styles.secondaryBtn}
             >
-              Load sample
+              {t.studio.loadSampleBtn}
             </button>
 
             <button
@@ -527,7 +529,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
               aria-expanded={showUploads}
             >
               <UploadIcon size={16} />
-              <span>{showUploads ? "Hide upload" : "Upload files"}</span>
+              <span>{showUploads ? t.studio.hideUploadBtn : t.studio.uploadFilesBtn}</span>
             </button>
           </div>
 
@@ -561,7 +563,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
           )}
 
           <div className={styles.sampleBar}>
-            <span className={styles.sampleBarLabel}>Quick sample:</span>
+            <span className={styles.sampleBarLabel}>{t.studio.quickSampleLabel}</span>
             <div className={styles.sampleChips}>
               {SAMPLE_NOTES.map((sample) => (
                 <button
@@ -577,12 +579,11 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
           </div>
 
           <div className={styles.noteMetaRow}>
-            <p className={styles.privacyHint}>
-              Use sample notes only (no pupil details). Cards use only what is in your note.
-            </p>
+            <p className={styles.privacyHint}>{t.studio.privacyHint}</p>
             <span className={styles.charCount}>
-              {wordCount} {wordCount === 1 ? "word" : "words"}
-              {isLongNote ? " · Long note: outline step first" : ""} · {note.length} chars
+              {wordCount} {wordCount === 1 ? t.studio.wordSingular : t.studio.wordPlural}
+              {isLongNote ? ` · ${t.studio.longNoteTag}` : ""} · {note.length}{" "}
+              {t.studio.charsLabel}
             </span>
           </div>
         </form>
@@ -618,11 +619,15 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
           <div className={styles.resultsBar}>
             <div>
               <h2 id="cards-heading" className={styles.h2}>
-                Lesson cards ({cards.length})
+                {t.studio.cardsHeadingPrefix} ({cards.length})
               </h2>
               <p className={styles.reviewStatus}>
-                Teacher check: <strong>{approvedCount} of {cards.length} approved</strong>
-                {modelUsed ? ` · Source: ${modelUsed}` : ""}
+                {t.studio.teacherCheckPrefix}{" "}
+                <strong>
+                  {approvedCount} {t.studio.presentOf} {cards.length}{" "}
+                  {t.studio.approvedOfTotalSuffix}
+                </strong>
+                {modelUsed ? ` · ${t.studio.sourceLabel} ${modelUsed}` : ""}
               </p>
             </div>
 
@@ -633,7 +638,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                   onClick={handleApproveAll}
                   className={styles.outlineBtn}
                 >
-                  Approve all
+                  {t.studio.approveAllBtn}
                 </button>
               )}
               <button
@@ -642,7 +647,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                 className={styles.secondaryBtn}
               >
                 <MonitorIcon size={16} />
-                <span>Present</span>
+                <span>{t.studio.presentBtn}</span>
               </button>
               <button
                 type="button"
@@ -650,7 +655,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                 className={styles.navyBtn}
               >
                 <PrinterIcon size={16} />
-                <span>Print cards</span>
+                <span>{t.studio.printBtn}</span>
               </button>
               <button
                 type="button"
@@ -658,7 +663,9 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                 disabled={exportingPptx}
                 className={styles.outlineBtn}
               >
-                <span>{exportingPptx ? "Saving..." : "Download .pptx"}</span>
+                <span>
+                  {exportingPptx ? t.studio.savingPptxBtn : t.studio.downloadPptxBtn}
+                </span>
               </button>
             </div>
           </div>

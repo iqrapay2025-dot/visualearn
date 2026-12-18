@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LEVELS, SUBJECTS } from "./constants";
+import { LOCALES } from "./i18n";
 import { splitIntoSections, type NoteSection } from "./sections";
 import { quoteExistsInNote, type SelectedPoint } from "./validate";
 
@@ -42,6 +43,7 @@ export const OutlineRequestSchema = z.object({
       120000,
       "Your lesson note is too long (max 120,000 characters). Pick fewer sections or split it first."
     ),
+  language: z.enum(LOCALES).optional(),
 });
 
 export const RawOutlinePointSchema = z.object({

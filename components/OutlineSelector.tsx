@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -42,6 +43,7 @@ export function OutlineSelector({
   onGenerateFromPoints,
   onBackToNote,
 }: OutlineSelectorProps) {
+  const { t } = useLanguage();
   const maxLimit = templateKind === "slides" ? MAX_SLIDES_PER_SET : MAX_CARDS_PER_SET;
   const itemNoun = templateKind === "slides" ? "slides" : "cards";
 
@@ -204,13 +206,17 @@ export function OutlineSelector({
     >
       <div className={styles.headerRow}>
         <div>
-          <span className={styles.eyebrow}>STEP 2 · OUTLINE CHECK</span>
+          <span className={styles.eyebrow}>{t.outline.eyebrow}</span>
           <h2 id="outline-heading" className={styles.h2}>
-            Choose the important points
+            {t.outline.heading}
           </h2>
           <p className={styles.counter} aria-live="polite">
-            {totalPoints} {totalPoints === 1 ? "point" : "points"} found,{" "}
-            <strong>{selectedCount} selected.</strong>
+            {totalPoints}{" "}
+            {totalPoints === 1 ? t.outline.pointSingular : t.outline.pointPlural}{" "}
+            {t.outline.foundSuffix}{" "}
+            <strong>
+              {selectedCount} {t.outline.selectedSuffix}
+            </strong>
           </p>
         </div>
 
@@ -221,21 +227,21 @@ export function OutlineSelector({
             className={styles.coreBtn}
           >
             <CheckIcon size={15} />
-            <span>Select the most important</span>
+            <span>{t.outline.selectCoreBtn}</span>
           </button>
           <button
             type="button"
             onClick={handleSelectAll}
             className={styles.ghostBtn}
           >
-            Select all
+            {t.outline.selectAllBtn}
           </button>
           <button
             type="button"
             onClick={handleClear}
             className={styles.ghostBtn}
           >
-            Clear
+            {t.outline.clearBtn}
           </button>
         </div>
       </div>
@@ -266,14 +272,16 @@ export function OutlineSelector({
             className={styles.splitBtn}
           >
             <LayersIcon size={15} />
-            <span>{splitIntoSets ? "Show combined selection" : "Split into several sets"}</span>
+            <span>
+              {splitIntoSets ? t.outline.showCombinedBtn : t.outline.splitIntoSetsBtn}
+            </span>
           </button>
         </div>
       )}
 
       {splitIntoSets && pointSets.length > 0 && (
         <div className={styles.setsBar} role="region" aria-label="Split sets">
-          <span className={styles.setsLabel}>Choose a set to generate now:</span>
+          <span className={styles.setsLabel}>{t.outline.chooseSetLabel}</span>
           <div className={styles.setTabs} role="tablist" aria-label="Card sets">
             {pointSets.map((set, idx) => {
               const isActive = idx === safeSetIdx;
@@ -302,7 +310,7 @@ export function OutlineSelector({
               <div className={styles.sectionTop}>
                 <h3 className={styles.sectionTitle}>{section.title}</h3>
                 <span className={styles.sectionCount}>
-                  {secSelected} of {section.points.length} selected
+                  {secSelected} {t.outline.ofWord} {section.points.length}
                 </span>
               </div>
 
@@ -352,7 +360,7 @@ export function OutlineSelector({
                         {isEditing ? (
                           <div className={styles.editBlock}>
                             <label className={styles.editLabel}>
-                              Point title
+                              {t.outline.pointTitleLabel}
                               <input
                                 type="text"
                                 value={draftTitle}
@@ -362,7 +370,7 @@ export function OutlineSelector({
                               />
                             </label>
                             <label className={styles.editLabel}>
-                              One-sentence summary
+                              {t.outline.pointSummaryLabel}
                               <textarea
                                 value={draftSummary}
                                 onChange={(e) => setDraftSummary(e.target.value)}
@@ -377,14 +385,14 @@ export function OutlineSelector({
                                 onClick={() => saveEditPoint(section.id, pt.id)}
                                 className={styles.saveBtn}
                               >
-                                Save
+                                {t.common.save}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setEditingPointId(null)}
                                 className={styles.cancelBtn}
                               >
-                                Cancel
+                                {t.common.cancel}
                               </button>
                             </div>
                           </div>
@@ -399,12 +407,14 @@ export function OutlineSelector({
                                     : styles.badgeExtra
                                 }
                               >
-                                {pt.importance === "core" ? "Core" : "Extra"}
+                                {pt.importance === "core"
+                                  ? t.outline.coreBadge
+                                  : t.outline.extraBadge}
                               </span>
                             </div>
                             <p className={styles.pointSummary}>{pt.summary}</p>
                             <p className={styles.pointQuote}>
-                              From note: &ldquo;{pt.source_quote}&rdquo;
+                              {t.outline.fromNotePrefix} &ldquo;{pt.source_quote}&rdquo;
                             </p>
                           </div>
                         )}
@@ -459,7 +469,7 @@ export function OutlineSelector({
           disabled={generating}
           className={styles.backBtn}
         >
-          Back to note
+          {t.common.backToNote}
         </button>
 
         <button
@@ -469,10 +479,20 @@ export function OutlineSelector({
           className={styles.generateBtn}
         >
           {generating
-            ? `Making ${itemNoun}...`
+            ? templateKind === "slides"
+              ? t.outline.makingSlides
+              : t.outline.makingCards
             : splitIntoSets && activeSet
-              ? `Make ${itemNoun} for Set ${safeSetIdx + 1} (${activePointCount})`
-              : `Make ${itemNoun} from ${activePointCount} selected`}
+              ? `${
+                  templateKind === "slides"
+                    ? t.outline.makeSlidesFromSelected
+                    : t.outline.makeCardsFromSelected
+                } (Set ${safeSetIdx + 1}: ${activePointCount})`
+              : `${
+                  templateKind === "slides"
+                    ? t.outline.makeSlidesFromSelected
+                    : t.outline.makeCardsFromSelected
+                } (${activePointCount})`}
         </button>
       </div>
     </section>

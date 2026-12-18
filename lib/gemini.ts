@@ -4,6 +4,7 @@ import {
   buildOutlineSystemPrompt,
   buildOutlineUserPrompt,
 } from "./prompts";
+import type { Locale } from "./i18n";
 import type { LessonTemplate } from "./templates";
 import type { SelectedPoint } from "./validate";
 
@@ -257,10 +258,11 @@ export async function generateCardsFromGemini(
   note: string,
   template?: LessonTemplate,
   sectionNames?: string[],
-  selectedPoints?: SelectedPoint[]
+  selectedPoints?: SelectedPoint[],
+  language: Locale = "en"
 ): Promise<{ rawCards: unknown; modelUsed: string }> {
   const { data, modelUsed } = await runWithModelFallback({
-    systemPrompt: buildCardsSystemPrompt(level, template, selectedPoints?.length),
+    systemPrompt: buildCardsSystemPrompt(level, template, selectedPoints?.length, language),
     userPrompt: buildCardsUserPrompt(subject, level, note, sectionNames, selectedPoints),
     responseSchema: CARD_RESPONSE_SCHEMA,
   });
@@ -275,10 +277,11 @@ export async function generateOutlineChunkFromGemini(
   subject: string,
   level: string,
   chunkText: string,
-  chunkLabel?: string
+  chunkLabel?: string,
+  language: Locale = "en"
 ): Promise<{ rawOutline: unknown; modelUsed: string }> {
   const { data, modelUsed } = await runWithModelFallback({
-    systemPrompt: buildOutlineSystemPrompt(level),
+    systemPrompt: buildOutlineSystemPrompt(level, language),
     userPrompt: buildOutlineUserPrompt(subject, level, chunkText, chunkLabel),
     responseSchema: OUTLINE_RESPONSE_SCHEMA,
     primaryTimeoutMs: 3500,

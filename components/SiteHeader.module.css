@@ -340,9 +340,14 @@
   }
 }
 
-/* Tablet breakpoint: hide secondary text link to keep single row airy */
+/* Laptop/Tablet breakpoint: keep single row spacious when Guide + Language + Make cards sit together */
+@media (max-width: 1120px) {
+  .textLink {
+    display: none;
+  }
+}
+
 @media (max-width: 960px) {
-  .textLink,
   .guideBtn {
     display: none;
   }

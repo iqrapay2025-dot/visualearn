@@ -277,6 +277,17 @@ export function VolumeIcon({ size = 15, className }: IconProps) {
   );
 }
 
+export function GlobeIcon({ size = 15, className }: IconProps) {
+  return (
+    <svg {...baseProps(size, className)}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3a13 13 0 0 1 0 18" />
+      <path d="M12 3a13 13 0 0 0 0 18" />
+    </svg>
+  );
+}
+
 export const ICON_CHOICES = [
   { key: "auto", label: "Match card type" },
   { key: "eye", label: "Eye (Look)" },

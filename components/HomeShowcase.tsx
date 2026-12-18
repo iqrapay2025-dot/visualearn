@@ -4,18 +4,18 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon, CardVisualIcon, CheckIcon } from "@/components/Icons";
+import { useLanguage } from "@/components/LanguageProvider";
 import type { CardType } from "@/lib/validate";
 import styles from "./HomeShowcase.module.css";
 
 interface PreviewDeck {
   id: string;
-  tabLabel: string;
+  tabKey: "tabRoadSafety" | "tabPlants" | "tabFivePillars";
   sampleHref: string;
   subject: string;
   level: string;
   cards: Array<{
     type: CardType;
-    badge: string;
     iconKey: string;
     title: string;
     text: string;
@@ -26,14 +26,13 @@ interface PreviewDeck {
 const PREVIEW_DECKS: PreviewDeck[] = [
   {
     id: "road-safety",
-    tabLabel: "Road Safety",
+    tabKey: "tabRoadSafety",
     sampleHref: "/studio?sample=offline",
     subject: "Civic Education",
     level: "Primary 4-6",
     cards: [
       {
         type: "do",
-        badge: "DO",
         iconKey: "eye",
         title: "Look Left and Right",
         text: "Look left and right before you cross any road.",
@@ -41,7 +40,6 @@ const PREVIEW_DECKS: PreviewDeck[] = [
       },
       {
         type: "dont",
-        badge: "DO NOT",
         iconKey: "road",
         title: "No Playing on Road",
         text: "Keep games in the compound, never on the road.",
@@ -51,14 +49,13 @@ const PREVIEW_DECKS: PreviewDeck[] = [
   },
   {
     id: "plants",
-    tabLabel: "Plants",
+    tabKey: "tabPlants",
     sampleHref: "/studio?sample=plants",
     subject: "Basic Science",
     level: "Primary 4-6",
     cards: [
       {
         type: "fact",
-        badge: "FACT",
         iconKey: "water",
         title: "Roots Take Water",
         text: "Plant roots pull in water from the soil to help the plant grow.",
@@ -66,7 +63,6 @@ const PREVIEW_DECKS: PreviewDeck[] = [
       },
       {
         type: "fact",
-        badge: "FACT",
         iconKey: "sun",
         title: "Leaves Use Sunlight",
         text: "Green leaves use sunlight and air to make food for the plant.",
@@ -76,14 +72,13 @@ const PREVIEW_DECKS: PreviewDeck[] = [
   },
   {
     id: "five-pillars",
-    tabLabel: "Five Pillars",
+    tabKey: "tabFivePillars",
     sampleHref: "/studio?sample=five-pillars",
     subject: "Islamic Studies",
     level: "JSS 1-3",
     cards: [
       {
         type: "vocab",
-        badge: "WORD",
         iconKey: "book",
         title: "Shahadah & Salah",
         text: "Two of the five pillars of Islam learned in class.",
@@ -91,7 +86,6 @@ const PREVIEW_DECKS: PreviewDeck[] = [
       },
       {
         type: "step",
-        badge: "STEP",
         iconKey: "steps",
         title: "Zakah, Sawm & Hajj",
         text: "Charity, fasting, and pilgrimage complete the five pillars.",
@@ -102,9 +96,18 @@ const PREVIEW_DECKS: PreviewDeck[] = [
 ];
 
 export function HomeShowcase() {
+  const { t } = useLanguage();
   const [activeId, setActiveId] = useState<string>(PREVIEW_DECKS[0].id);
   const activeDeck =
     PREVIEW_DECKS.find((d) => d.id === activeId) || PREVIEW_DECKS[0];
+
+  const badgeByType: Record<CardType, string> = {
+    do: t.studio.badgeDo,
+    dont: t.studio.badgeDont,
+    fact: t.studio.badgeFact,
+    step: t.studio.badgeStep,
+    vocab: t.studio.badgeWord,
+  };
 
   return (
     <div className={styles.wrap}>
@@ -120,7 +123,7 @@ export function HomeShowcase() {
         />
         <div className={styles.photoCaption}>
           <span className={styles.captionDot} aria-hidden="true" />
-          <span>One screen for the whole class. Zero pupil phones needed.</span>
+          <span>{t.home.photoCaption}</span>
         </div>
       </div>
 
@@ -130,7 +133,7 @@ export function HomeShowcase() {
         data-tour="home-preview"
       >
         <div className={styles.deckTop}>
-          <span className={styles.deckTitle}>Preview sample cards</span>
+          <span className={styles.deckTitle}>{t.home.previewTitle}</span>
           <div className={styles.tabs} role="tablist" aria-label="Sample lesson topics">
             {PREVIEW_DECKS.map((deck) => {
               const selected = deck.id === activeDeck.id;
@@ -143,7 +146,7 @@ export function HomeShowcase() {
                   onClick={() => setActiveId(deck.id)}
                   className={`${styles.tabBtn} ${selected ? styles.tabBtnActive : ""}`}
                 >
-                  {deck.tabLabel}
+                  {t.home[deck.tabKey]}
                 </button>
               );
             })}
@@ -155,11 +158,11 @@ export function HomeShowcase() {
             <article key={card.title} className={styles.miniCard}>
               <div className={styles.miniTop}>
                 <span className={`${styles.typePill} ${styles[`type_${card.type}`]}`}>
-                  {card.badge}
+                  {badgeByType[card.type]}
                 </span>
                 <span className={styles.approvedTag}>
                   <CheckIcon size={12} />
-                  <span>Approved</span>
+                  <span>{t.home.approvedTag}</span>
                 </span>
               </div>
               <div className={styles.miniBody}>
@@ -176,7 +179,9 @@ export function HomeShowcase() {
                   <p className={styles.cardText}>{card.text}</p>
                 </div>
               </div>
-              <p className={styles.cardQuote}>From note: &ldquo;{card.quote}&rdquo;</p>
+              <p className={styles.cardQuote}>
+                {t.home.fromNotePrefix} &ldquo;{card.quote}&rdquo;
+              </p>
             </article>
           ))}
         </div>
@@ -186,7 +191,7 @@ export function HomeShowcase() {
             {activeDeck.subject} · {activeDeck.level}
           </span>
           <Link href={activeDeck.sampleHref} className={styles.tryLink}>
-            <span>Open in Studio</span>
+            <span>{t.common.openInStudio}</span>
             <ArrowRightIcon size={14} />
           </Link>
         </div>

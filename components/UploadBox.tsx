@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 import type { ExtractedFileResult } from "@/lib/extract";
 import type { NoteSection } from "@/lib/sections";
 import { UploadIcon } from "@/components/Icons";
@@ -12,6 +13,7 @@ interface UploadBoxProps {
 }
 
 export function UploadBox({ onApplyText, onError }: UploadBoxProps) {
+  const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const [extracting, setExtracting] = useState(false);
   const [files, setFiles] = useState<ExtractedFileResult[]>([]);
@@ -98,10 +100,8 @@ export function UploadBox({ onApplyText, onError }: UploadBoxProps) {
     <div className={styles.wrap}>
       <div className={styles.topRow}>
         <div>
-          <span className={styles.title}>Upload lesson files</span>
-          <p className={styles.sub}>
-            PDF, DOCX, PPTX, TXT, or photo (JPG/PNG). Max 10 MB per file, up to 5 files.
-          </p>
+          <span className={styles.title}>{t.studio.uploadBoxTitle}</span>
+          <p className={styles.sub}>{t.studio.uploadBoxSub}</p>
         </div>
 
         <input
@@ -111,7 +111,7 @@ export function UploadBox({ onApplyText, onError }: UploadBoxProps) {
           accept=".pdf,.docx,.pptx,.txt,.jpg,.jpeg,.png"
           onChange={handleFilePick}
           className={styles.hidden}
-          aria-label="Upload lesson files"
+          aria-label={t.studio.uploadBoxTitle}
         />
         <button
           type="button"
@@ -120,13 +120,11 @@ export function UploadBox({ onApplyText, onError }: UploadBoxProps) {
           className={styles.uploadBtn}
         >
           <UploadIcon size={16} />
-          <span>{extracting ? "Reading files..." : "Choose files"}</span>
+          <span>{extracting ? t.studio.readingFilesBtn : t.studio.chooseFilesBtn}</span>
         </button>
       </div>
 
-      <p className={styles.notices}>
-        Your files are not saved. Only upload material you have the right to use.
-      </p>
+      <p className={styles.notices}>{t.studio.uploadNotice}</p>
 
       {files.length > 0 && (
         <div className={styles.previewList}>
@@ -153,7 +151,8 @@ export function UploadBox({ onApplyText, onError }: UploadBoxProps) {
       {sections.length > 1 && (
         <div className={styles.sectionPicker}>
           <p className={styles.pickerTitle}>
-            Pick sections to use ({selectedIds.length} of {sections.length} selected):
+            {t.studio.pickSectionsTitle} ({selectedIds.length} {t.outline.ofWord}{" "}
+            {sections.length}):
           </p>
           <div className={styles.sectionGrid}>
             {sections.map((sec) => {

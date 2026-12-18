@@ -2,17 +2,10 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useLanguage } from "@/components/LanguageProvider";
 import type { CardType, LessonCard } from "@/lib/validate";
 import { ArrowLeftIcon, ArrowRightIcon, CardVisualIcon } from "@/components/Icons";
 import styles from "./PresentMode.module.css";
-
-const TYPE_BADGES: Record<CardType, string> = {
-  do: "DO",
-  dont: "DO NOT",
-  fact: "FACT",
-  step: "STEP",
-  vocab: "WORD",
-};
 
 interface PresentModeProps {
   cards: LessonCard[];
@@ -22,6 +15,7 @@ interface PresentModeProps {
 }
 
 export function PresentMode({ cards, subject, level, onClose }: PresentModeProps) {
+  const { t } = useLanguage();
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const touchStartX = useRef<number | null>(null);
@@ -60,6 +54,14 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
   const card = cards[index];
   if (!card || typeof document === "undefined") return null;
 
+  const badgeByType: Record<CardType, string> = {
+    do: t.studio.badgeDo,
+    dont: t.studio.badgeDont,
+    fact: t.studio.badgeFact,
+    step: t.studio.badgeStep,
+    vocab: t.studio.badgeWord,
+  };
+
   return createPortal(
     <div
       ref={dialogRef}
@@ -87,10 +89,10 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
         </div>
         <div className={styles.topRight}>
           <span className={styles.counter}>
-            Card {index + 1} of {cards.length}
+            {t.studio.presentCardPrefix} {index + 1} {t.studio.presentOf} {cards.length}
           </span>
           <button type="button" onClick={onClose} className={styles.closeBtn}>
-            Exit
+            {t.studio.presentExit}
           </button>
         </div>
       </div>
@@ -103,9 +105,9 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
           }`}
         >
           <div className={styles.slideHeader}>
-            <span className={styles.slideBadge}>{TYPE_BADGES[card.type]}</span>
+            <span className={styles.slideBadge}>{badgeByType[card.type]}</span>
             {!card.approved && (
-              <span className={styles.unapprovedWarn}>Check before use</span>
+              <span className={styles.unapprovedWarn}>{t.studio.checkBeforeUse}</span>
             )}
           </div>
           <div className={styles.slideIconWrap} aria-hidden="true">
@@ -129,7 +131,7 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
           className={styles.navBtn}
         >
           <ArrowLeftIcon size={18} />
-          <span>Previous</span>
+          <span>{t.studio.presentPrev}</span>
         </button>
         <div className={styles.dots} aria-hidden="true">
           {cards.map((c, i) => (
@@ -145,7 +147,7 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
           disabled={index === cards.length - 1}
           className={styles.navBtn}
         >
-          <span>Next</span>
+          <span>{t.studio.presentNext}</span>
           <ArrowRightIcon size={18} />
         </button>
       </div>

@@ -49,7 +49,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: firstIssue }, { status: 400 });
   }
 
-  const { subject, level, note, template, sectionNames, selectedPoints } = parsed.data;
+  const { subject, level, note, template, sectionNames, selectedPoints, language } =
+    parsed.data;
 
   // When selectedPoints are supplied, every card must come strictly from those chosen points + quotes.
   const validationScope =
@@ -69,7 +70,8 @@ export async function POST(req: NextRequest) {
       note,
       template,
       sectionNames,
-      selectedPoints
+      selectedPoints,
+      language
     );
 
     const validated = validateAndFilterCards(rawCards, validationScope, {

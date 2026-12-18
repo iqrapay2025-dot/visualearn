@@ -27,7 +27,8 @@ async function outlineSingleChunkWithRetry(
   level: string,
   chunkText: string,
   chunkLabel: string,
-  chunkIndex: number
+  chunkIndex: number,
+  language?: "en" | "yo" | "ig" | "ha"
 ) {
   let lastError = "Could not build an outline for your lesson note. Please try again.";
   let lastDropped = 0;
@@ -38,7 +39,8 @@ async function outlineSingleChunkWithRetry(
       subject,
       level,
       chunkText,
-      chunkLabel
+      chunkLabel,
+      language
     );
 
     const validated = validateAndFilterOutline(rawOutline, chunkText, chunkIndex);
@@ -83,7 +85,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: firstIssue }, { status: 400 });
   }
 
-  const { subject, level, note } = parsed.data;
+  const { subject, level, note, language } = parsed.data;
   const chunks = groupChunksForOutline(note);
 
   if (chunks.length === 0) {
@@ -110,7 +112,8 @@ export async function POST(req: NextRequest) {
             level,
             chunk.text,
             chunks.length > 1 ? `${chunk.title} (${i + offset + 1}/${chunks.length})` : chunk.title,
-            i + offset
+            i + offset,
+            language
           )
         )
       );

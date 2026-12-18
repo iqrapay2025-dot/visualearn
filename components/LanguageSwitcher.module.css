@@ -1,0 +1,174 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.trigger {
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .trigger:hover {
+    background-color: var(--yellow-100);
+    border-color: var(--yellow-500);
+  }
+}
+
+.triggerOpen {
+  border-color: var(--navy-700);
+  background-color: var(--yellow-100);
+}
+
+.shortCode {
+  font-family: var(--font-lexend), sans-serif;
+  font-size: 12.5px;
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 150px;
+  z-index: 75;
+  padding: 5px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  box-shadow: 0 16px 34px rgba(10, 21, 48, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: menuIn var(--dur-fast) var(--ease-out) both;
+}
+
+.option {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+@media (hover: hover) {
+  .option:hover {
+    background-color: var(--bg-surface-muted);
+  }
+}
+
+.optionSelected {
+  background-color: var(--yellow-100);
+  color: var(--navy-700);
+}
+
+.check {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background-color: var(--yellow-500);
+  color: var(--navy-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mobile Drawer Pills */
+.pillsBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.pillsLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.pillsRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.langPill {
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.langPillActive {
+  background-color: var(--navy-700);
+  color: #FFFFFF;
+  border-color: var(--navy-700);
+}
+
+@media (prefers-color-scheme: dark) {
+  .trigger:hover,
+  .triggerOpen {
+    color: var(--navy-700);
+  }
+
+  .optionSelected {
+    background-color: rgba(255, 201, 60, 0.22);
+    color: #FFFFFF;
+  }
+
+  .langPillActive {
+    background-color: var(--yellow-500);
+    color: var(--navy-700);
+    border-color: var(--yellow-500);
+  }
+}
+
+@media (max-width: 820px) {
+  .wrap {
+    display: none;
+  }
+}

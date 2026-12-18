@@ -2,6 +2,7 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import { CustomSelect, type CustomSelectGroup, type CustomSelectOption } from "@/components/CustomSelect";
+import { useLanguage } from "@/components/LanguageProvider";
 import { LayersIcon } from "@/components/Icons";
 import {
   BUILTIN_TEMPLATES,
@@ -36,6 +37,7 @@ export function TemplatePicker({
   onSaveCustom,
   onError,
 }: TemplatePickerProps) {
+  const { t } = useLanguage();
   const fileRef = useRef<HTMLInputElement>(null);
   const [extracting, setExtracting] = useState(false);
   const [draft, setDraft] = useState<LessonTemplate | null>(null);
@@ -43,27 +45,27 @@ export function TemplatePicker({
   const templateGroups: CustomSelectGroup[] = useMemo(() => {
     const groups: CustomSelectGroup[] = [
       {
-        label: "Built-in sample templates (not official)",
-        options: BUILTIN_TEMPLATES.map((t) => ({
-          value: t.id,
-          label: t.name,
-          description: `${KIND_LABELS[t.kind]} · ${t.layout.cardsPerPrintPage}/page`,
+        label: t.studio.builtinGroupLabel,
+        options: BUILTIN_TEMPLATES.map((tpl) => ({
+          value: tpl.id,
+          label: tpl.name,
+          description: `${KIND_LABELS[tpl.kind]} · ${tpl.layout.cardsPerPrintPage}/page`,
         })),
       },
     ];
 
     if (customTemplates.length > 0) {
       groups.push({
-        label: "My saved templates",
-        options: customTemplates.map((t) => ({
-          value: t.id,
-          label: t.name,
-          description: `${KIND_LABELS[t.kind]} · Browser saved`,
+        label: t.studio.savedGroupLabel,
+        options: customTemplates.map((tpl) => ({
+          value: tpl.id,
+          label: tpl.name,
+          description: `${KIND_LABELS[tpl.kind]} · Browser saved`,
         })),
       });
     }
     return groups;
-  }, [customTemplates]);
+  }, [customTemplates, t.studio.builtinGroupLabel, t.studio.savedGroupLabel]);
 
   async function handleSampleUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -120,7 +122,7 @@ export function TemplatePicker({
         <div className={styles.field}>
           <CustomSelect
             id="studio-template"
-            label="Template"
+            label={t.studio.templateLabel}
             value={selectedId}
             groups={templateGroups}
             onChange={onSelect}
@@ -134,7 +136,7 @@ export function TemplatePicker({
           accept=".pptx,.pdf,.jpg,.jpeg,.png"
           onChange={handleSampleUpload}
           className={styles.hidden}
-          aria-label="Upload a sample template"
+          aria-label={t.studio.uploadTemplateBtn}
         />
         <button
           type="button"
@@ -142,7 +144,7 @@ export function TemplatePicker({
           disabled={extracting}
           className={styles.uploadBtn}
         >
-          {extracting ? "Reading..." : "Upload a template"}
+          {extracting ? t.studio.readingTemplateBtn : t.studio.uploadTemplateBtn}
         </button>
       </div>
 

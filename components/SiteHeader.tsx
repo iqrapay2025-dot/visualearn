@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo, Wordmark } from "@/components/Logo";
+import { useLanguage } from "@/components/LanguageProvider";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { triggerTeacherTour } from "@/components/TeacherTour";
 import {
   ArrowRightIcon,
@@ -14,16 +16,17 @@ import {
 } from "@/components/Icons";
 import styles from "./SiteHeader.module.css";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Home" },
-  { href: "/studio", label: "Studio" },
-  { href: "/samples", label: "Samples" },
-  { href: "/about", label: "About" },
-] as const;
-
 export function SiteHeader() {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const navItems = [
+    { href: "/", label: t.common.navHome },
+    { href: "/studio", label: t.common.navStudio },
+    { href: "/samples", label: t.common.navSamples },
+    { href: "/about", label: t.common.navAbout },
+  ] as const;
 
   // Escape key & scroll lock while drawer is open
   useEffect(() => {
@@ -57,7 +60,7 @@ export function SiteHeader() {
           </Link>
 
           <nav className={styles.navPill} aria-label="Main navigation">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active =
                 item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
               return (
@@ -74,20 +77,21 @@ export function SiteHeader() {
           </nav>
 
           <div className={styles.ctaGroup}>
+            <LanguageSwitcher variant="dropdown" />
             <button
               type="button"
               onClick={triggerTeacherTour}
               className={styles.guideBtn}
-              aria-label="Start Teacher Guide"
+              aria-label={t.tour.launcherLabel}
             >
               <CompassIcon size={15} />
-              <span>Guide</span>
+              <span>{t.common.guideBtn}</span>
             </button>
             <Link href="/studio?sample=offline" className={styles.textLink}>
-              Try sample
+              {t.common.trySample}
             </Link>
             <Link href="/studio" className={styles.ctaWrap}>
-              <span className={styles.primaryPill}>Make cards</span>
+              <span className={styles.primaryPill}>{t.common.makeCards}</span>
               <span className={styles.arrowCircle} aria-hidden="true">
                 <ArrowUpRightIcon size={15} />
               </span>
@@ -96,7 +100,7 @@ export function SiteHeader() {
             <button
               type="button"
               className={styles.menuBtn}
-              aria-label={drawerOpen ? "Close menu" : "Open menu"}
+              aria-label={drawerOpen ? t.common.closeMenu : t.common.openMenu}
               aria-expanded={drawerOpen}
               aria-controls="mobile-nav-drawer"
               onClick={() => setDrawerOpen((prev) => !prev)}
@@ -137,7 +141,7 @@ export function SiteHeader() {
               type="button"
               className={styles.closeBtn}
               onClick={() => setDrawerOpen(false)}
-              aria-label="Close menu"
+              aria-label={t.common.closeMenu}
               tabIndex={drawerOpen ? 0 : -1}
             >
               <CloseIcon size={20} />
@@ -145,7 +149,7 @@ export function SiteHeader() {
           </div>
 
           <nav className={styles.drawerNav} aria-label="Mobile navigation">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active =
                 item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
               return (
@@ -164,6 +168,8 @@ export function SiteHeader() {
             })}
           </nav>
 
+          <LanguageSwitcher variant="pills" />
+
           <div className={styles.drawerActions}>
             <button
               type="button"
@@ -175,7 +181,7 @@ export function SiteHeader() {
               tabIndex={drawerOpen ? 0 : -1}
             >
               <CompassIcon size={16} />
-              <span>Teacher guide (step by step)</span>
+              <span>{t.common.guideDrawerBtn}</span>
             </button>
             <Link
               href="/studio?sample=offline"
@@ -183,7 +189,7 @@ export function SiteHeader() {
               onClick={() => setDrawerOpen(false)}
               tabIndex={drawerOpen ? 0 : -1}
             >
-              Try offline sample
+              {t.common.tryOfflineSample}
             </Link>
             <Link
               href="/studio"
@@ -191,7 +197,7 @@ export function SiteHeader() {
               onClick={() => setDrawerOpen(false)}
               tabIndex={drawerOpen ? 0 : -1}
             >
-              <span>Make cards</span>
+              <span>{t.common.makeCards}</span>
               <ArrowUpRightIcon size={16} />
             </Link>
           </div>

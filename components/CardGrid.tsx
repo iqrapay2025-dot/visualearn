@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { CustomSelect, type CustomSelectOption } from "@/components/CustomSelect";
+import { useLanguage } from "@/components/LanguageProvider";
 import { CARD_TYPES, type CardType, type LessonCard } from "@/lib/validate";
 import { CardVisualIcon, CheckIcon, EditIcon, ICON_CHOICES } from "@/components/Icons";
 import styles from "./CardGrid.module.css";
@@ -37,11 +38,20 @@ export function CardGrid({
   onUpdateCard,
   onToggleApprove,
 }: CardGridProps) {
+  const { t } = useLanguage();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftType, setDraftType] = useState<CardType>("fact");
   const [draftIcon, setDraftIcon] = useState("auto");
   const [draftTitle, setDraftTitle] = useState("");
   const [draftText, setDraftText] = useState("");
+
+  const localizedTypes: Record<CardType, string> = {
+    do: t.studio.badgeDo,
+    dont: t.studio.badgeDont,
+    fact: t.studio.badgeFact,
+    step: t.studio.badgeStep,
+    vocab: t.studio.badgeWord,
+  };
 
   function startEdit(card: LessonCard) {
     setEditingId(card.id);
@@ -76,13 +86,13 @@ export function CardGrid({
             tabIndex={0}
           >
             <div className={`${styles.band} ${styles[`band_${card.type}`]}`}>
-              <span className={styles.typeTag}>{TYPE_LABELS[card.type]}</span>
+              <span className={styles.typeTag}>{localizedTypes[card.type]}</span>
               <span
                 className={`${styles.statusPill} ${
                   card.approved ? styles.statusApproved : styles.statusDraft
                 }`}
               >
-                {card.approved ? "Approved" : "Check before use"}
+                {card.approved ? t.studio.approvedBtn : t.studio.checkBeforeUse}
               </span>
             </div>
 
@@ -97,7 +107,7 @@ export function CardGrid({
                 <div className={styles.editRow}>
                   <CustomSelect
                     id={`card-type-${card.id}`}
-                    label="Card type"
+                    label={t.studio.cardTypeLabel}
                     value={draftType}
                     options={TYPE_OPTIONS}
                     compact
@@ -105,7 +115,7 @@ export function CardGrid({
                   />
                   <CustomSelect
                     id={`card-icon-${card.id}`}
-                    label="Picture icon"
+                    label={t.studio.pictureIconLabel}
                     value={draftIcon}
                     options={ICON_OPTIONS}
                     compact
@@ -114,7 +124,7 @@ export function CardGrid({
                 </div>
 
                 <label className={styles.editLabel}>
-                  Title
+                  {t.studio.cardTitleLabel}
                   <input
                     type="text"
                     value={draftTitle}
@@ -126,7 +136,7 @@ export function CardGrid({
                 </label>
 
                 <label className={styles.editLabel}>
-                  Card text
+                  {t.studio.cardTextLabel}
                   <textarea
                     value={draftText}
                     onChange={(e) => setDraftText(e.target.value)}
@@ -139,14 +149,14 @@ export function CardGrid({
 
                 <div className={styles.editActions}>
                   <button type="submit" className={styles.btnSave}>
-                    Save
+                    {t.common.save}
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingId(null)}
                     className={styles.btnGhost}
                   >
-                    Cancel
+                    {t.common.cancel}
                   </button>
                 </div>
               </form>
@@ -170,15 +180,18 @@ export function CardGrid({
                   <p className={styles.text}>{card.text}</p>
                   {card.question && (
                     <div className={styles.qaBox}>
-                      <strong>Check:</strong> {card.question}
+                      <strong>{t.studio.checkPrefix}</strong> {card.question}
                       {card.answer ? <span> — {card.answer}</span> : null}
                     </div>
                   )}
                 </div>
 
                 <div className={styles.footer}>
-                  <p className={styles.quote} title={`From your note: "${card.source_quote}"`}>
-                    From your note: &ldquo;{card.source_quote}&rdquo;
+                  <p
+                    className={styles.quote}
+                    title={`${t.studio.fromYourNotePrefix} "${card.source_quote}"`}
+                  >
+                    {t.studio.fromYourNotePrefix} &ldquo;{card.source_quote}&rdquo;
                   </p>
                   <div className={styles.actions}>
                     <button
@@ -187,7 +200,7 @@ export function CardGrid({
                       className={styles.btnEdit}
                     >
                       <EditIcon size={15} />
-                      <span>Edit</span>
+                      <span>{t.common.edit}</span>
                     </button>
                     <button
                       type="button"
@@ -198,10 +211,10 @@ export function CardGrid({
                       {card.approved ? (
                         <>
                           <CheckIcon size={15} />
-                          <span>Approved</span>
+                          <span>{t.studio.approvedBtn}</span>
                         </>
                       ) : (
-                        <span>Approve</span>
+                        <span>{t.studio.approveBtn}</span>
                       )}
                     </button>
                   </div>

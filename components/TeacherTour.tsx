@@ -10,6 +10,8 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
+import { useLanguage } from "@/components/LanguageProvider";
+import { LOCALE_META } from "@/lib/i18n";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -31,78 +33,20 @@ interface TourStep {
   ctaNavigateToStudio?: boolean;
 }
 
-const HOME_STEPS: TourStep[] = [
-  {
-    id: "home-welcome",
-    badge: "Welcome",
-    title: "Hello teacher! How are you doing today?",
-    body: "You do not need any special computer or internet skills to use VisualLearn. Follow this quick guide and I will show you where to go step by step.",
-  },
-  {
-    id: "home-preview",
-    badge: "Step 1 of 3",
-    title: "Look at example classroom cards",
-    body: "Right here, you can click Road Safety, Plants, or Five Pillars to see how a teacher's note turns into clean picture cards.",
-    targetSelector: '[data-tour="home-preview"]',
-  },
-  {
-    id: "home-make-cards",
-    badge: "Step 2 of 3",
-    title: "Go to your Card Studio",
-    body: "When you are ready to make your own cards, click this orange Make cards button — or tap Studio at the top of the screen.",
-    targetSelector: '[data-tour="home-make-cards"]',
-  },
-  {
-    id: "home-next",
-    badge: "Step 3 of 3",
-    title: "Ready to step inside the Studio?",
-    body: "Tap the button below and we will open the Card Studio together so I can show you every box from top to bottom.",
-    ctaNavigateToStudio: true,
-  },
+const HOME_TARGETS: Array<{ id: string; targetSelector?: string; ctaNavigateToStudio?: boolean }> = [
+  { id: "home-welcome" },
+  { id: "home-preview", targetSelector: '[data-tour="home-preview"]' },
+  { id: "home-make-cards", targetSelector: '[data-tour="home-make-cards"]' },
+  { id: "home-next", ctaNavigateToStudio: true },
 ];
 
-const STUDIO_STEPS: TourStep[] = [
-  {
-    id: "studio-welcome",
-    badge: "Card Studio",
-    title: "Welcome to your workspace, teacher!",
-    body: "Everything here works from top to bottom. Do one box at a time, and your lesson cards will be ready for class.",
-  },
-  {
-    id: "studio-selectors",
-    badge: "Step 1",
-    title: "Pick your class level and subject",
-    body: "First, click Class level (like Primary 4-6) and pick your Subject so the words fit the age of your pupils.",
-    targetSelector: '[data-tour="studio-selectors"]',
-  },
-  {
-    id: "studio-note",
-    badge: "Step 2",
-    title: "Put in your lesson note",
-    body: "Next, type or paste your lesson note into this big box. Or tap one of the Quick sample buttons just below to practice right away.",
-    targetSelector: '[data-tour="studio-note"]',
-  },
-  {
-    id: "studio-template",
-    badge: "Step 3",
-    title: "Pick how cards should look",
-    body: "Here you can choose Flashcards, Lesson slides, or a Worksheet — or just leave the first option as it is.",
-    targetSelector: '[data-tour="studio-template"]',
-  },
-  {
-    id: "studio-actions",
-    badge: "Step 4",
-    title: "Tap Make cards (or Load sample)",
-    body: "Click the orange Make cards button! If your note is long, it asks you to pick important points first. You can also click Load sample to practice without mobile data.",
-    targetSelector: '[data-tour="studio-actions"]',
-  },
-  {
-    id: "studio-results",
-    badge: "Step 5",
-    title: "Check, present, or print your cards",
-    body: "Once your cards appear, read each card, tap Approve, then click Present for your class screen, Print cards for A4 paper, or Download .pptx.",
-    targetSelector: '[data-tour="studio-results"]',
-  },
+const STUDIO_TARGETS: Array<{ id: string; targetSelector?: string }> = [
+  { id: "studio-welcome" },
+  { id: "studio-selectors", targetSelector: '[data-tour="studio-selectors"]' },
+  { id: "studio-note", targetSelector: '[data-tour="studio-note"]' },
+  { id: "studio-template", targetSelector: '[data-tour="studio-template"]' },
+  { id: "studio-actions", targetSelector: '[data-tour="studio-actions"]' },
+  { id: "studio-results", targetSelector: '[data-tour="studio-results"]' },
 ];
 
 interface TargetRect {
@@ -125,6 +69,7 @@ export function triggerTeacherTour() {
 export function TeacherTour() {
   const pathname = usePathname();
   const router = useRouter();
+  const { locale, t } = useLanguage();
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -141,10 +86,18 @@ export function TeacherTour() {
 
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  const steps = useMemo(() => {
-    if (pathname?.startsWith("/studio")) return STUDIO_STEPS;
-    return HOME_STEPS;
-  }, [pathname]);
+  const steps: TourStep[] = useMemo(() => {
+    if (pathname?.startsWith("/studio")) {
+      return t.tour.studioSteps.map((s, idx) => ({
+        ...STUDIO_TARGETS[idx],
+        ...s,
+      }));
+    }
+    return t.tour.homeSteps.map((s, idx) => ({
+      ...HOME_TARGETS[idx],
+      ...s,
+    }));
+  }, [pathname, t.tour.homeSteps, t.tour.studioSteps]);
 
   const currentStep = steps[Math.min(stepIndex, steps.length - 1)] || steps[0];
 
@@ -313,6 +266,7 @@ export function TeacherTour() {
     const utterance = new SpeechSynthesisUtterance(
       `${currentStep.title}. ${currentStep.body}`
     );
+    utterance.lang = LOCALE_META[locale].speechLang;
     utterance.rate = 0.96;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
@@ -385,10 +339,8 @@ export function TeacherTour() {
               <CompassIcon size={18} />
             </span>
             <div>
-              <p className={styles.welcomeTitle}>Hello teacher! How are you doing today?</p>
-              <p className={styles.welcomeBody}>
-                New here? Let me show you where to go, step by step.
-              </p>
+              <p className={styles.welcomeTitle}>{t.tour.welcomeTitle}</p>
+              <p className={styles.welcomeBody}>{t.tour.welcomeBody}</p>
             </div>
           </div>
           <div className={styles.welcomeActions}>
@@ -397,7 +349,7 @@ export function TeacherTour() {
               onClick={() => startTour(0)}
               className={styles.welcomeStartBtn}
             >
-              Show me around
+              {t.tour.showMeAround}
             </button>
             <button
               type="button"
@@ -407,7 +359,7 @@ export function TeacherTour() {
               }}
               className={styles.welcomeDismissBtn}
             >
-              Maybe later
+              {t.tour.maybeLater}
             </button>
           </div>
         </div>
@@ -426,10 +378,10 @@ export function TeacherTour() {
             }
           }}
           className={`${styles.launcherBtn} no-print`}
-          aria-label="Open Teacher Guide"
+          aria-label={t.tour.launcherLabel}
         >
           <CompassIcon size={16} />
-          <span>Teacher guide</span>
+          <span>{t.tour.launcherLabel}</span>
         </button>
       )}
 
@@ -482,7 +434,7 @@ export function TeacherTour() {
                     title={speaking ? "Stop voice" : "Read aloud"}
                   >
                     <VolumeIcon size={15} />
-                    <span>{speaking ? "Stop voice" : "Read aloud"}</span>
+                    <span>{speaking ? t.tour.stopVoice : t.tour.readAloud}</span>
                   </button>
                 )}
                 <button
@@ -514,7 +466,7 @@ export function TeacherTour() {
                 onClick={closeTour}
                 className={styles.skipBtn}
               >
-                Skip guide
+                {t.tour.skipGuide}
               </button>
 
               <div className={styles.navBtns}>
@@ -525,7 +477,7 @@ export function TeacherTour() {
                     className={styles.prevBtn}
                   >
                     <ArrowLeftIcon size={14} />
-                    <span>Back</span>
+                    <span>{t.tour.backBtn}</span>
                   </button>
                 )}
                 <button
@@ -535,10 +487,10 @@ export function TeacherTour() {
                 >
                   <span>
                     {currentStep.ctaNavigateToStudio
-                      ? "Go to Studio & continue"
+                      ? t.tour.goToStudioBtn
                       : stepIndex + 1 === steps.length
-                        ? "Finish guide"
-                        : "Next step"}
+                        ? t.tour.finishBtn
+                        : t.tour.nextBtn}
                   </span>
                   {!currentStep.ctaNavigateToStudio &&
                     stepIndex + 1 < steps.length && <ArrowRightIcon size={14} />}

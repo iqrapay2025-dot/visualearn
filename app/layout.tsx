@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Lexend, Nunito } from "next/font/google";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import { TeacherTour } from "@/components/TeacherTour";
 import "./globals.css";
 
@@ -105,8 +106,10 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {children}
-        <TeacherTour />
+        <LanguageProvider>
+          {children}
+          <TeacherTour />
+        </LanguageProvider>
       </body>
     </html>
   );

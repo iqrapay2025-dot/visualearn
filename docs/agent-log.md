@@ -196,3 +196,20 @@
     - Desktop (`1280x800`): verified welcome greeting -> Show me around -> Home Steps 1–3 -> `"Go to Studio & continue"` -> `/studio?tour=1` auto-start -> Studio Steps 1–5 -> `"Finish guide"` -> navbar `"Guide"` reopen -> `Escape` close (`0` console errors, `0` page errors, `0` HTTP `>= 400`, zero overflow).
     - Mobile (`375x667`): verified clean mobile header, bottom-docked guide card, and spotlighted Step 1 (`Class level` + `Subject`) + Step 2 (`Lesson note`) framed cleanly above the bottom dock with zero visual clipping and `0` console/network errors.
 - **JUMAH:** Try the `"Show me around"` prompt on `/` or `"Guide"` in the navbar to walk through `/` -> `/studio` step by step; approve when ready for **Checkpoint 5 (Final Submission Pack)**.
+
+## Full-Website Multilingual Support (English, Yorùbá, Igbo, Hausa)
+- **Human request:** Add a multilingual function working throughout the website (`Yorùbá`, `Igbo`, `Hausa`, plus `English`).
+- **Actions:**
+  - Created strongly-typed dictionaries and locale helpers in `lib/i18n.ts` (`en`, `yo`, `ig`, `ha` with `en-NG` / `yo-NG` / `ig-NG` / `ha-NG` metadata) and persistent `<LanguageProvider />` (`components/LanguageProvider.tsx`, stored under `visuallearn:lang:v1`, updates `document.documentElement.lang`).
+  - Built `<LanguageSwitcher />` (`components/LanguageSwitcher.tsx`, `components/LanguageSwitcher.module.css`) + `GlobeIcon` (`components/Icons.tsx`): compact desktop dropdown pill in `<SiteHeader />` and 2×2 tap pills in the mobile drawer (`SiteHeader.module.css` adjusted `1120px` tablet breakpoint for roomy spacing).
+  - Translated every page and interactive flow via `useLanguage()`: `SiteHeader`, `SiteFooter`, `HomeClient`, `HomeShowcase`, `SamplesClient`, `AboutClient`, `VisualLearnApp`, `TemplatePicker`, `UploadBox`, `OutlineSelector`, `CardGrid`, `PresentMode`, and `TeacherTour` (including `utterance.lang` for Read aloud). Preserved Server Component SEO metadata and static prerendering (`○ /`).
+  - Added optional `language: z.enum(["en", "yo", "ig", "ha"])` across `/api/outline` and `/api/cards` (`lib/validate.ts`, `lib/outline.ts`, `lib/prompts.ts`, `lib/gemini.ts`) so generated cards and outlines can be written in Yorùbá, Igbo, or Hausa while keeping `source_quote` verbatim from `<lesson_note>`.
+  - Added `tests/i18n.test.ts` (3 tests verifying key parity and non-empty strings across all 4 languages).
+- **Verification Results:**
+  - `npm run typecheck`: exit 0
+  - `npm run lint`: exit 0
+  - `npm test`: `23/23` passed across 5 files (`outline.test.ts` 5, `extract.test.ts` 6, `validate.test.ts` 7, `i18n.test.ts` 3, `templates.test.ts` 2)
+  - `npm run build`: exit 0 (`○ /`, `/studio`, `/samples`, `/about`, `/api/cards`, `/api/outline`, `/api/extract`, `/api/template`)
+  - Live `POST /api/cards` with `language: "yo"`: HTTP `200`, `3` Yorùbá cards (`gemini-3.5-flash-lite`, `droppedCount: 0`, `fallbackOffline: false`), verbatim English quotes preserved cleanly.
+  - Browser QA (`http://localhost:3000` at Desktop `1280x800` and Mobile `375x667`): verified `EN` -> `Yorùbá` -> `Igbo` -> `Hausa` -> `English` across `/`, `/studio`, `/samples`, `/about`, Teacher Guide, and mobile drawer 2×2 pills (`0` console errors, `0` page errors, `0` HTTP `>= 400`, zero horizontal overflow; noted transient toast alert copy in Studio stays English).
+- **JUMAH:** Switch between English, Yorùbá, Igbo, and Hausa from the header or mobile menu and try generating Yorùbá/Igbo/Hausa cards in `/studio`; let me know when ready for **Checkpoint 5 (Final Submission Pack)**.

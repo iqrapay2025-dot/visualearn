@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LEVELS, SUBJECTS } from "./constants";
+import { LOCALES } from "./i18n";
 import { LessonTemplateSchema } from "./templates";
 
 export const CARD_TYPES = ["do", "dont", "fact", "step", "vocab"] as const;
@@ -40,6 +41,7 @@ export const CardRequestSchema = z.object({
   template: LessonTemplateSchema.optional(),
   sectionNames: z.array(z.string().trim().max(80)).max(12).optional(),
   selectedPoints: z.array(SelectedPointSchema).min(1).max(24).optional(),
+  language: z.enum(LOCALES).optional(),
 });
 
 export const RawCardSchema = z.object({
