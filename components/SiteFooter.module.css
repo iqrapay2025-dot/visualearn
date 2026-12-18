@@ -55,11 +55,15 @@
 
 .linksCol {
   display: flex;
-  gap: 22px;
+  gap: 18px 24px;
   flex-wrap: wrap;
   font-size: 14px;
   font-weight: 600;
   color: #FFFFFF;
+}
+
+.linksCol a {
+  padding: 4px 0;
 }
 
 .bottomRow {
@@ -71,4 +75,15 @@
   flex-wrap: wrap;
   font-size: 13px;
   color: var(--navy-100);
+}
+
+@media (max-width: 640px) {
+  .inner {
+    padding: 32px 16px 24px;
+    gap: 20px;
+  }
+
+  .linksCol {
+    gap: 12px 20px;
+  }
 }

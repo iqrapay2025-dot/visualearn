@@ -104,7 +104,16 @@
   background-image: none;
   transition:
     transform var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.btnDark svg,
+.btnHairline svg,
+.modeBtn svg,
+.modeBtnOutline svg,
+.whitePillBtn svg {
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .btnDark {
@@ -122,12 +131,26 @@
   .btnDark:hover {
     transform: translateY(-2px);
     background-color: var(--navy-500);
+    box-shadow: 0 8px 18px rgba(20, 39, 78, 0.16);
+  }
+
+  .btnDark:hover svg {
+    transform: translateX(3px);
   }
 
   .btnHairline:hover {
     transform: translateY(-2px);
     background-color: var(--bg-surface-muted);
   }
+
+  .btnHairline:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+.btnDark:active,
+.btnHairline:active {
+  transform: scale(0.98);
 }
 
 .heroStatRow {
@@ -225,6 +248,27 @@
   font-size: 13px;
   box-shadow: 0 12px 24px rgba(10, 21, 48, 0.14);
   margin-left: -24px;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .peachBackdrop:hover .fanYellow {
+    transform: rotate(-13deg) translate(-6px, 4px);
+  }
+
+  .peachBackdrop:hover .fanSoft {
+    transform: rotate(-4deg) translateY(-16px);
+  }
+
+  .peachBackdrop:hover .fanOrange {
+    transform: rotate(5deg) translate(2px, -4px);
+  }
+
+  .peachBackdrop:hover .fanNavy {
+    transform: rotate(13deg) translate(6px, 8px);
+  }
 }
 
 .fanCard:first-child {
@@ -389,6 +433,17 @@
   gap: 12px;
   overflow: hidden;
   min-height: 360px;
+  height: 100%;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .bentoTile:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(20, 39, 78, 0.08);
+  }
 }
 
 .tileYellow {
@@ -559,6 +614,16 @@
   grid-template-columns: 1fr 1fr;
   gap: 24px;
   align-items: center;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .bentoWide:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px rgba(20, 39, 78, 0.07);
+  }
 }
 
 .bentoWideLeft {
@@ -633,6 +698,17 @@
   flex-direction: column;
   gap: 10px;
   min-height: 220px;
+  height: 100%;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .bentoSmall:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px rgba(20, 39, 78, 0.09);
+  }
 }
 
 .smallTitle {
@@ -753,6 +829,13 @@
   max-width: 50ch;
 }
 
+.ribbonReveal,
+.metricsReveal {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
 .ribbonStage {
   width: 100%;
   max-width: 780px;
@@ -781,6 +864,25 @@
   font-size: 13px;
   text-align: left;
   box-shadow: 0 10px 22px rgba(20, 39, 78, 0.12);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .ribbonStage:hover .upYellow {
+    transform: rotate(-7deg) translateY(-4px);
+  }
+
+  .ribbonStage:hover .upBlue {
+    transform: rotate(-3deg) translateY(-10px);
+  }
+
+  .ribbonStage:hover .upWhite {
+    transform: rotate(3deg) translateY(-10px);
+  }
+
+  .ribbonStage:hover .upOrange {
+    transform: rotate(7deg) translateY(-4px);
+  }
 }
 
 .upYellow {
@@ -960,14 +1062,24 @@
 
 @media (hover: hover) {
   .modeBtn:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
     background-color: var(--navy-500);
   }
 
+  .modeBtn:hover svg,
+  .modeBtnOutline:hover svg,
+  .whitePillBtn:hover svg {
+    transform: translateX(3px);
+  }
+
   .modeBtnOutline:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
     background-color: var(--bg-surface-muted);
   }
+}
+
+.modeCard {
+  height: 100%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1076,6 +1188,22 @@
   .dashedChecklist {
     grid-template-columns: 1fr;
   }
+
+  .bentoTile {
+    padding: 22px 20px 0;
+    min-height: auto;
+  }
+
+  .bentoWide,
+  .bentoSmall,
+  .modeCard {
+    padding: 20px;
+  }
+
+  .btnDark,
+  .btnHairline {
+    flex: 1 1 auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1084,7 +1212,12 @@
     to { opacity: 1; }
   }
 
-  .modeCard:hover {
+  .modeCard:hover,
+  .bentoTile:hover,
+  .bentoWide:hover,
+  .bentoSmall:hover,
+  .peachBackdrop:hover .fanCard,
+  .ribbonStage:hover .upCard {
     transform: none;
   }
 }

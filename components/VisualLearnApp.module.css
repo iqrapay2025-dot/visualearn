@@ -318,12 +318,23 @@
   }
 }
 
+@keyframes toastSlideOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+}
+
 .toast {
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 40;
-  max-width: 360px;
+  max-width: min(360px, calc(100vw - 32px));
   background-color: var(--navy-700);
   color: #FFFFFF;
   border: 1px solid var(--yellow-500);
@@ -337,6 +348,10 @@
   font-weight: 600;
   box-shadow: 0 12px 28px rgba(10, 21, 48, 0.25);
   animation: toastSlideIn var(--dur-base) var(--ease-out) both;
+}
+
+.toastOut {
+  animation: toastSlideOut 220ms var(--ease-in) both;
 }
 
 .toastClose {

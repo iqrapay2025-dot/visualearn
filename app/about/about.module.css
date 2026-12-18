@@ -65,13 +65,14 @@
 
 .safeguardsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 18px;
 }
 
 .card,
 .comparisonBox,
 .infoPanel {
+  height: 100%;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
@@ -79,6 +80,19 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .card:hover,
+  .infoPanel:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(20, 39, 78, 0.08);
+    border-color: var(--border-strong);
+  }
 }
 
 .num {
@@ -107,7 +121,7 @@
 
 .linksRow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 18px;
 }
 
@@ -133,6 +147,7 @@
 }
 
 .infoPanelDark {
+  height: 100%;
   background-color: var(--navy-700);
   color: #FFFFFF;
   border-radius: 20px;
@@ -174,6 +189,13 @@
   .safeguardsGrid,
   .linksRow {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover,
+  .infoPanel:hover {
+    transform: none;
   }
 }
 

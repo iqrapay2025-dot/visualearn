@@ -224,6 +224,16 @@ export function CloseIcon({ size = 16, className }: IconProps) {
   );
 }
 
+export function MenuIcon({ size = 20, className }: IconProps) {
+  return (
+    <svg {...baseProps(size, className)}>
+      <path d="M4 7h16" />
+      <path d="M4 12h16" />
+      <path d="M4 17h16" />
+    </svg>
+  );
+}
+
 export const ICON_CHOICES = [
   { key: "auto", label: "Match card type" },
   { key: "eye", label: "Eye (Look)" },

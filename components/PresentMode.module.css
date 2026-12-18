@@ -229,6 +229,31 @@
   transform: translateY(0) scale(0.98);
 }
 
+@media (max-width: 540px) {
+  .overlay {
+    padding: 16px;
+  }
+
+  .slideCard {
+    padding: 22px 18px;
+    gap: 14px;
+  }
+
+  .slideIconWrap {
+    width: 72px;
+    height: 72px;
+  }
+
+  .navBtn {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .dots {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   @keyframes slideInRight {
     from { opacity: 0; }

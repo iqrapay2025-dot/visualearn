@@ -68,3 +68,12 @@
   - Simplified all page copy to plain everyday English; added `<= 640px` 2x2 grid fallbacks for card fans, `>= 44px` button tap targets, and responsive layouts across all 4 routes.
 - **Verification:** `Unwanted matches: 0`, `npm run typecheck`, `npm run lint`, `npm test` (7/7), and `npm run build` all exited `0`.
 - **Status:** Ready at `http://localhost:3000` for Jumah's Checkpoint 4 sign-off before Vercel deployment.
+
+## Task 14 & Responsive Polish — Animations & Multi-Screen Navbar/Layout
+- **Human request:** Add hover, slide-in/slide-out animations across the website and polish mobile, tablet, and desktop views of the navbar and all pages.
+- **Action:**
+  - Created `components/Reveal.tsx` (`IntersectionObserver` scroll-in reveal with directional offsets, `prefers-reduced-motion` instant fallback, and print disable).
+  - Updated `components/SiteHeader.tsx` + `SiteHeader.module.css` with desktop/tablet breakpoints and a mobile (`<= 820px`) slide-in/slide-out right-edge navigation drawer (`Escape`, backdrop click, route-change auto-close, body scroll lock).
+  - Added hover lifts, card-fan spread on hover, arrow nudges, CardGrid inline-edit slide-in, toast slide-out transitions (`toastOut`), `overflow-x: clip` in `app/globals.css`, `min(..., 100%)` responsive grid tracks, and narrow-phone `PresentMode` control polish.
+- **Verification:** `npm run typecheck`, `npm run lint`, `npm test` (7/7), and `npm run build` all exited `0`.
+- **Status:** Live on `http://localhost:3000` for Jumah to test animations and mobile/tablet/desktop screens before Vercel deploy.

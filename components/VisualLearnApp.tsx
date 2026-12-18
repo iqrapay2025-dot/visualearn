@@ -43,6 +43,7 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [toastClosing, setToastClosing] = useState(false);
   const [isPresenting, setIsPresenting] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -116,11 +117,18 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
     }
   }, [level, subject, note, cards]);
 
-  // Auto-dismiss info toasts after 4s (errors stay until dismissed)
+  // Auto-dismiss info toasts with smooth slide-out after 4s
   useEffect(() => {
     if (!toast || toast.kind === "error") return;
-    const timer = window.setTimeout(() => setToast(null), 4000);
-    return () => window.clearTimeout(timer);
+    const closeTimer = window.setTimeout(() => setToastClosing(true), 3750);
+    const clearTimer = window.setTimeout(() => {
+      setToast(null);
+      setToastClosing(false);
+    }, 4000);
+    return () => {
+      window.clearTimeout(closeTimer);
+      window.clearTimeout(clearTimer);
+    };
   }, [toast]);
 
   const approvedCount = useMemo(
@@ -129,7 +137,16 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
   );
 
   function showInfoToast(text: string) {
+    setToastClosing(false);
     setToast({ id: Date.now(), kind: "info", text });
+  }
+
+  function dismissToast() {
+    setToastClosing(true);
+    window.setTimeout(() => {
+      setToast(null);
+      setToastClosing(false);
+    }, 220);
   }
 
   function handleLoadOfflineSample() {
@@ -461,14 +478,14 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
       {/* Toast notification */}
       {toast && (
         <div
-          className={`${styles.toast} no-print`}
+          className={`${styles.toast} ${toastClosing ? styles.toastOut : ""} no-print`}
           role="status"
           aria-live="polite"
         >
           <span>{toast.text}</span>
           <button
             type="button"
-            onClick={() => setToast(null)}
+            onClick={dismissToast}
             className={styles.toastClose}
             aria-label="Close message"
           >
