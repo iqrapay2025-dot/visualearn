@@ -248,3 +248,14 @@
     - `docs/video-script.md`: <=2-minute demo video script covering problem, live flow, human-agent direction & QA, and text-only end card.
     - `docs/slides.md` & `docs/slides.pdf`: 5 branded 16:9 slides (`137.1 KB` vector PDF exported via headless Chrome) with text-only attribution (`"Built at the Kwara AI Summit 2.0 AI Hackathon"`) and zero summit/partner logos.
 - **JUMAH:** Review all submission docs and `docs/slides.pdf`, test Read Aloud in your browser with speakers unmuted, push to a public GitHub repo (`git remote add origin ...` -> `git push -u origin master`), and submit on the hackathon portal before **13:20 on Saturday 19 December**.
+
+---
+
+## Checkpoint 6 — Demo Video Production & Google Drive Submission Upload
+- **Demo Video (`docs/visualearn-demo.mp4`):**
+  - Rendered 5 branded 1920x1080 slides/screenshots using Chrome headless (`public/logo-mark.svg`, workspace classroom imagery, and real app screenshots; text-only hackathon attribution `"Built at the Kwara AI Summit 2.0 AI Hackathon"`, zero summit or partner logos).
+  - Synthesized 5 deep male voiceover segments (`voiceName: "Charon"` via Gemini TTS `gemini-3.8-flash-tts` and `gemini-3.8-flash-lite-tts` fallback) and tightened pacing (`silenceremove` + `atempo=1.15` + `0.35s` padding).
+  - Mixed voiceover with Jumah's uploaded background nasheed (`volume=0.14`, 1.5s fade-in, 3s fade-out) using `ffmpeg-static` into `docs/visualearn-demo.mp4` (**4.38 MB**, **107.34s / 1m 47s**, 1920x1080 H.264 30fps + AAC 192kbps, strictly under the 2-minute limit).
+- **Google Drive Submission Folder (`1aMd0_h6s1YaNMldbyXysp2EWGrwCFjrn`):**
+  - Uploaded `docs/visualearn-demo.mp4`, `docs/slides.pdf`, `docs/submission.md`, `docs/pitch.md`, `docs/demo-script.md`, `docs/video-script.md`, `README.md`, and `docs/agent-log.md`.
+- **JUMAH:** Review `docs/visualearn-demo.mp4` locally or in Google Drive, run `git push` to update GitHub with the video and log, and submit the live Vercel URL, GitHub repo URL, and Google Drive link before **13:20 on Saturday 19 December**.
