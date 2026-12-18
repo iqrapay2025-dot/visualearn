@@ -1,0 +1,28 @@
+{
+  "id": "vocabulary-card",
+  "name": "Vocabulary words (sample)",
+  "kind": "flashcard",
+  "source": "built-in sample, not an official template",
+  "fields": [
+    { "key": "title", "max": 40 },
+    { "key": "text", "max": 120 },
+    { "key": "emoji" },
+    { "key": "vocab", "optional": true }
+  ],
+  "layout": {
+    "orientation": "landscape",
+    "cardsPerPrintPage": 4,
+    "slideSections": []
+  },
+  "style": {
+    "headerText": "Key Words",
+    "footerText": "Draft made by AI from your material. Teacher to check.",
+    "logoSlot": true,
+    "primaryColour": "#3D5588"
+  },
+  "rules": [
+    "Put the key word or term from the note as the short title",
+    "Explain its meaning in one simple sentence using only facts in the note",
+    "Use type 'vocab' for key terms"
+  ]
+}

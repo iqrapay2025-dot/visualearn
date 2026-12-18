@@ -116,3 +116,20 @@
   - Run 1 (before `<Suspense>` removal): Performance `75`, Accessibility `100`, Best Practices `100`, SEO `100`, CLS `0`, FCP `1.3s`, LCP `2.6s`, TBT `910ms`.
   - Run 2 (after `fe351c8` redeploy): Performance `71`, Accessibility `100`, Best Practices `100`, SEO `100`, CLS `0`, FCP `1.3s`, LCP `1.3s`, TBT `1660ms` (LCP improved from `2.6s` to `1.3s`; Performance score held below 85 by React 19/Next.js client hydration TBT on local 4x-throttled Lighthouse).
 - **Status:** Core MVP deployed and verified live. Ready for Phase 2 (uploads, templates, PPTX/PDF export) or Submission Pack (`README.md`, pitch, demo script, video script, slides -> Checkpoint 5).
+
+## Phase 2 (Section 20) — Multi-Format Uploads, Templates & `.pptx` Export
+- **Human request:** Build Phase 2 (Section 20).
+- **Packages added (via `npm view`):** `mammoth@1.13.1`, `jszip@3.10.2`, `unpdf@3.1.0`, `pptxgenjs@4.0.1`.
+- **Actions:**
+  - Created 5 non-official built-in JSON templates in `templates/` (`generic-flashcard.json`, `do-dont-card.json`, `vocabulary-card.json`, `lesson-slides.json`, `printable-worksheet.json`) and loader/validator `lib/templates.ts` (`localStorage` custom template persistence).
+  - Built in-memory upload extraction pipeline (`lib/sections.ts`, `lib/extract.ts`, `app/api/extract/route.ts`) supporting PDF (`unpdf` + password check + scanned PDF OCR fallback), DOCX (`mammoth`), PPTX (`jszip`), TXT, and JPG/PNG (Gemini inline OCR <= 4 MB), max 10 MB / 5 files, with ~1,500-word section splitting.
+  - Built `/api/template` (`app/api/template/route.ts`) to extract template structure JSON from a sample PPTX/PDF/image without copying logos, plus `components/TemplatePicker.tsx` confirm/edit screen and `components/UploadBox.tsx` editable preview & section picker.
+  - Extended `lib/prompts.ts`, `lib/validate.ts`, `lib/gemini.ts`, and `app/api/cards/route.ts` with template rules, worked examples, and optional `question`/`answer`/`section` fields; added 16:9 `.pptx` download (`lib/exportPptx.ts`).
+  - Updated verified `Features` list in `app/page.tsx` (total outside-tool word count remains `139` words).
+- **Tests & verification:**
+  - `npm run typecheck`: exit 0
+  - `npm run lint`: exit 0
+  - `npm test`: `15/15` tests passed (`tests/templates.test.ts` 2, `tests/validate.test.ts` 7, `tests/extract.test.ts` 6)
+  - `npm run build`: exit 0 (`/api/cards`, `/api/extract`, `/api/template`, `/`, `/studio`, `/samples`, `/about`)
+  - Live `POST /api/extract` (`.pptx` + `.txt`): HTTP 200 (`2` files, `1` section); `.exe` upload rejected HTTP 400.
+  - Live `POST /api/cards` with `lesson-slides.json`: HTTP 200, `3` grounded cards (`Key points`), `gemini-3.5-flash-lite`.

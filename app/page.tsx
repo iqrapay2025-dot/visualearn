@@ -4,7 +4,6 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { VisualLearnApp } from "@/components/VisualLearnApp";
 import { Reveal } from "@/components/Reveal";
 import {
-  CheckCircleIcon,
   EditIcon,
   LayersIcon,
   MonitorIcon,
@@ -21,12 +20,12 @@ const HOW_IT_WORKS = [
 ];
 
 const VERIFIED_FEATURES = [
-  { label: "Paste notes or upload .txt files", icon: UploadIcon },
+  { label: "Upload PDF, DOCX, PPTX, TXT or photos", icon: UploadIcon },
+  { label: "Built-in or uploaded templates", icon: LayersIcon },
   { label: "Cards checked against your note", icon: ShieldCheckIcon },
   { label: "Edit and approve every card", icon: EditIcon },
-  { label: "Full-screen Present mode", icon: MonitorIcon },
-  { label: "Print 4 cards per A4 page", icon: PrinterIcon },
-  { label: "Offline sample works without internet", icon: CheckCircleIcon },
+  { label: "Present full-screen or print A4", icon: MonitorIcon },
+  { label: "Download PowerPoint (.pptx) slides", icon: PrinterIcon },
 ];
 
 export default function HomePage() {

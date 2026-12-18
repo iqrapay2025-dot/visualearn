@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LEVELS, SUBJECTS } from "./constants";
+import { LessonTemplateSchema } from "./templates";
 
 export const CARD_TYPES = ["do", "dont", "fact", "step", "vocab"] as const;
 export type CardType = (typeof CARD_TYPES)[number];
@@ -12,6 +13,9 @@ export interface LessonCard {
   text: string;
   source_quote: string;
   approved: boolean;
+  question?: string;
+  answer?: string;
+  section?: string;
 }
 
 export const CardRequestSchema = z.object({
@@ -22,6 +26,8 @@ export const CardRequestSchema = z.object({
     .trim()
     .min(15, "Please paste at least 15 characters from your lesson note.")
     .max(12000, "Your lesson note is too long (max 12,000 characters). Please shorten it."),
+  template: LessonTemplateSchema.optional(),
+  sectionNames: z.array(z.string().trim().max(80)).max(12).optional(),
 });
 
 export const RawCardSchema = z.object({
@@ -30,6 +36,9 @@ export const RawCardSchema = z.object({
   title: z.string().trim().min(1).max(80),
   text: z.string().trim().min(1).max(240),
   source_quote: z.string().trim().min(1).max(300),
+  question: z.string().trim().max(180).optional(),
+  answer: z.string().trim().max(180).optional(),
+  section: z.string().trim().max(60).optional(),
 });
 
 function normalizeForQuoteMatch(input: string): string {
@@ -104,6 +113,9 @@ export function validateAndFilterCards(rawCards: unknown, note: string): Validat
         text: item.text.trim(),
         source_quote: item.source_quote.trim(),
         approved: false,
+        ...(item.question?.trim() ? { question: item.question.trim() } : {}),
+        ...(item.answer?.trim() ? { answer: item.answer.trim() } : {}),
+        ...(item.section?.trim() ? { section: item.section.trim() } : {}),
       });
     }
   }

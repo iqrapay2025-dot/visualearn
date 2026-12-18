@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { CardGrid } from "@/components/CardGrid";
 import { PresentMode } from "@/components/PresentMode";
+import { TemplatePicker } from "@/components/TemplatePicker";
+import { UploadBox } from "@/components/UploadBox";
 import {
   CardVisualIcon,
   CloseIcon,
@@ -10,6 +12,14 @@ import {
   PrinterIcon,
   UploadIcon,
 } from "@/components/Icons";
+import {
+  DEFAULT_TEMPLATE_ID,
+  getTemplateById,
+  loadCustomTemplates,
+  saveCustomTemplate,
+  type LessonTemplate,
+} from "@/lib/templates";
+import { downloadCardsAsPptx } from "@/lib/exportPptx";
 import {
   LEVELS,
   OFFLINE_SAMPLE_CARDS,
@@ -41,18 +51,22 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
   const [cards, setCards] = useState<LessonCard[]>([]);
   const [generationKey, setGenerationKey] = useState(0);
   const [modelUsed, setModelUsed] = useState<string | null>(null);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(DEFAULT_TEMPLATE_ID);
+  const [customTemplates, setCustomTemplates] = useState<LessonTemplate[]>([]);
+  const [sectionNames, setSectionNames] = useState<string[] | undefined>(undefined);
+  const [showUploads, setShowUploads] = useState(false);
+  const [exportingPptx, setExportingPptx] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [toastClosing, setToastClosing] = useState(false);
   const [isPresenting, setIsPresenting] = useState(false);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   // Restore last cards or apply requested sample param safely after mount
   useEffect(() => {
     const delay = initialSample ? 0 : 120;
     const timer = window.setTimeout(() => {
+      setCustomTemplates(loadCustomTemplates());
       if (initialSample === "offline") {
         const sample = SAMPLE_NOTES[0];
         setLevel(sample.level);
@@ -172,41 +186,10 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     setErrorMsg(null);
   }
 
-  async function handleTxtUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    e.target.value = "";
-
-    const isTxt =
-      file.type === "text/plain" || file.name.toLowerCase().endsWith(".txt");
-    if (!isTxt) {
-      setErrorMsg("Please choose a plain text (.txt) file.");
-      return;
-    }
-
-    if (file.size === 0) {
-      setErrorMsg("That .txt file is empty. Please add lesson text or paste your note.");
-      return;
-    }
-
-    if (file.size > 2 * 1024 * 1024) {
-      setErrorMsg("Text file is too large (max 2 MB). Please shorten it.");
-      return;
-    }
-
-    try {
-      const text = await file.text();
-      if (text.trim().length < 15) {
-        setErrorMsg("The uploaded file has very little text. Please add more lesson detail.");
-        return;
-      }
-      setNote(text.trim());
-      setErrorMsg(null);
-      showInfoToast(`Loaded "${file.name}". Tap "Make cards" to generate cards.`);
-    } catch {
-      setErrorMsg("Could not read that file. Please copy and paste the text instead.");
-    }
-  }
+  const selectedTemplate = useMemo(
+    () => getTemplateById(selectedTemplateId, customTemplates),
+    [selectedTemplateId, customTemplates]
+  );
 
   async function handleMakeCards(e: React.FormEvent) {
     e.preventDefault();
@@ -222,7 +205,13 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
       const res = await fetch("/api/cards", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subject, level, note }),
+        body: JSON.stringify({
+          subject,
+          level,
+          note,
+          template: selectedTemplate,
+          sectionNames,
+        }),
       });
 
       const data = (await res.json()) as {
@@ -279,6 +268,24 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
   function handleApproveAll() {
     setCards((prev) => prev.map((c) => ({ ...c, approved: true })));
     showInfoToast("All cards marked as Approved.");
+  }
+
+  async function handleDownloadPptx() {
+    if (cards.length === 0) return;
+    setExportingPptx(true);
+    try {
+      await downloadCardsAsPptx({
+        cards,
+        subject,
+        level,
+        template: selectedTemplate,
+      });
+      showInfoToast("PowerPoint (.pptx) downloaded.");
+    } catch {
+      setErrorMsg("Could not create the PowerPoint file. Try Print cards instead.");
+    } finally {
+      setExportingPptx(false);
+    }
   }
 
   const printPages = useMemo(() => {
@@ -381,23 +388,40 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
               Load sample
             </button>
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".txt,text/plain"
-              onChange={handleTxtUpload}
-              className={styles.hiddenFile}
-              aria-label="Upload a .txt lesson note"
-            />
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => setShowUploads((v) => !v)}
               className={styles.outlineBtn}
+              aria-expanded={showUploads}
             >
               <UploadIcon size={16} />
-              <span>Upload .txt</span>
+              <span>{showUploads ? "Hide upload" : "Upload files"}</span>
             </button>
           </div>
+
+          <TemplatePicker
+            selectedId={selectedTemplateId}
+            customTemplates={customTemplates}
+            onSelect={setSelectedTemplateId}
+            onSaveCustom={(tpl) => {
+              const updated = saveCustomTemplate(tpl);
+              setCustomTemplates(updated);
+              showInfoToast(`Saved "${tpl.name}" in your browser.`);
+            }}
+            onError={setErrorMsg}
+          />
+
+          {showUploads && (
+            <UploadBox
+              onApplyText={(text, chosenSections) => {
+                setNote(text);
+                setSectionNames(chosenSections);
+                setErrorMsg(null);
+                showInfoToast("Loaded text from your files. Review and tap Make cards.");
+              }}
+              onError={setErrorMsg}
+            />
+          )}
 
           <div className={styles.sampleBar}>
             <span className={styles.sampleBarLabel}>Quick sample:</span>
@@ -462,6 +486,14 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
               >
                 <PrinterIcon size={16} />
                 <span>Print cards</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadPptx}
+                disabled={exportingPptx}
+                className={styles.outlineBtn}
+              >
+                <span>{exportingPptx ? "Saving..." : "Download .pptx"}</span>
               </button>
             </div>
           </div>

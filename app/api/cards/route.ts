@@ -48,13 +48,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: firstIssue }, { status: 400 });
   }
 
-  const { subject, level, note } = parsed.data;
+  const { subject, level, note, template, sectionNames } = parsed.data;
 
   try {
     const { rawCards, modelUsed } = await generateCardsFromGemini(
       subject,
       level,
-      note
+      note,
+      template,
+      sectionNames
     );
 
     const validated = validateAndFilterCards(rawCards, note);

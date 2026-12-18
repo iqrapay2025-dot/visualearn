@@ -1,0 +1,36 @@
+{
+  "id": "lesson-slides",
+  "name": "Lesson slides (sample)",
+  "kind": "slides",
+  "source": "built-in sample, not an official template",
+  "fields": [
+    { "key": "title", "max": 40 },
+    { "key": "text", "max": 120 },
+    { "key": "emoji" },
+    { "key": "section", "optional": true },
+    { "key": "question", "optional": true },
+    { "key": "answer", "optional": true }
+  ],
+  "layout": {
+    "orientation": "landscape",
+    "cardsPerPrintPage": 4,
+    "slideSections": [
+      "Learning objective",
+      "Key points",
+      "Example",
+      "Check understanding",
+      "Summary"
+    ]
+  },
+  "style": {
+    "headerText": "Lesson Slides",
+    "footerText": "Draft made by AI from your material. Teacher to check.",
+    "logoSlot": true,
+    "primaryColour": "#14274E"
+  },
+  "rules": [
+    "Organize cards across the slideSections (Learning objective, Key points, Example, Check understanding, Summary)",
+    "Keep one clear idea per slide",
+    "Use only facts from the uploaded material"
+  ]
+}

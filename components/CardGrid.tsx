@@ -161,10 +161,18 @@ export function CardGrid({
                         size={26}
                       />
                     </span>
-                    <span className={styles.cardNum}>#{index + 1}</span>
+                    <span className={styles.cardNum}>
+                      {card.section ? `${card.section} · ` : ""}#{index + 1}
+                    </span>
                   </div>
                   <h3 className={styles.title}>{card.title}</h3>
                   <p className={styles.text}>{card.text}</p>
+                  {card.question && (
+                    <div className={styles.qaBox}>
+                      <strong>Check:</strong> {card.question}
+                      {card.answer ? <span> — {card.answer}</span> : null}
+                    </div>
+                  )}
                 </div>
 
                 <div className={styles.footer}>

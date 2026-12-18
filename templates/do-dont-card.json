@@ -1,0 +1,27 @@
+{
+  "id": "do-dont-card",
+  "name": "Do and Do Not rules (sample)",
+  "kind": "flashcard",
+  "source": "built-in sample, not an official template",
+  "fields": [
+    { "key": "title", "max": 40 },
+    { "key": "text", "max": 120 },
+    { "key": "emoji" }
+  ],
+  "layout": {
+    "orientation": "landscape",
+    "cardsPerPrintPage": 4,
+    "slideSections": []
+  },
+  "style": {
+    "headerText": "Classroom Rules & Safety",
+    "footerText": "Draft made by AI from your material. Teacher to check.",
+    "logoSlot": true,
+    "primaryColour": "#B8432B"
+  },
+  "rules": [
+    "Prefer type 'do' for positive actions and type 'dont' for actions to avoid",
+    "Keep each rule to one short concrete sentence",
+    "Use only facts from the uploaded material"
+  ]
+}

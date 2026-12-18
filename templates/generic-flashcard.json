@@ -1,0 +1,29 @@
+{
+  "id": "generic-flashcard",
+  "name": "Generic flashcard (sample)",
+  "kind": "flashcard",
+  "source": "built-in sample, not an official template",
+  "fields": [
+    { "key": "title", "max": 40 },
+    { "key": "text", "max": 120 },
+    { "key": "emoji" },
+    { "key": "question", "optional": true },
+    { "key": "answer", "optional": true }
+  ],
+  "layout": {
+    "orientation": "landscape",
+    "cardsPerPrintPage": 4,
+    "slideSections": []
+  },
+  "style": {
+    "headerText": "Classroom Flashcards",
+    "footerText": "Draft made by AI from your material. Teacher to check.",
+    "logoSlot": true,
+    "primaryColour": "#14274E"
+  },
+  "rules": [
+    "Front idea: short title and picture; back idea: simple explanation and optional quick question",
+    "Use simple words for the class level",
+    "Use only facts from the uploaded material"
+  ]
+}

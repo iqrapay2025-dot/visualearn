@@ -1,4 +1,5 @@
 import { buildCardsSystemPrompt, buildCardsUserPrompt } from "./prompts";
+import type { LessonTemplate } from "./templates";
 
 export const PRIMARY_MODEL = "gemini-3.8-flash";
 export const FALLBACK_MODEL = "gemini-3.5-flash-lite";
@@ -16,6 +17,9 @@ const CARD_RESPONSE_SCHEMA = {
       title: { type: "STRING" },
       text: { type: "STRING" },
       source_quote: { type: "STRING" },
+      question: { type: "STRING" },
+      answer: { type: "STRING" },
+      section: { type: "STRING" },
     },
     required: ["type", "emoji", "title", "text", "source_quote"],
   },
@@ -52,7 +56,9 @@ async function callGenerateContent(
   subject: string,
   level: string,
   note: string,
-  timeoutMs: number
+  timeoutMs: number,
+  template?: LessonTemplate,
+  sectionNames?: string[]
 ): Promise<unknown> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
@@ -66,12 +72,12 @@ async function callGenerateContent(
       },
       body: JSON.stringify({
         systemInstruction: {
-          parts: [{ text: buildCardsSystemPrompt(level) }],
+          parts: [{ text: buildCardsSystemPrompt(level, template) }],
         },
         contents: [
           {
             role: "user",
-            parts: [{ text: buildCardsUserPrompt(subject, level, note) }],
+            parts: [{ text: buildCardsUserPrompt(subject, level, note, sectionNames) }],
           },
         ],
         generationConfig: {
@@ -130,7 +136,9 @@ async function callGenerateContent(
 export async function generateCardsFromGemini(
   subject: string,
   level: string,
-  note: string
+  note: string,
+  template?: LessonTemplate,
+  sectionNames?: string[]
 ): Promise<{ rawCards: unknown; modelUsed: string }> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
@@ -149,7 +157,9 @@ export async function generateCardsFromGemini(
         subject,
         level,
         note,
-        4000
+        4000,
+        template,
+        sectionNames
       );
       return { rawCards, modelUsed: PRIMARY_MODEL };
     } catch (err) {
@@ -172,7 +182,9 @@ export async function generateCardsFromGemini(
       subject,
       level,
       note,
-      12000
+      12000,
+      template,
+      sectionNames
     );
     return { rawCards, modelUsed: FALLBACK_MODEL };
   } catch (err) {
@@ -184,7 +196,9 @@ export async function generateCardsFromGemini(
         subject,
         level,
         note,
-        12000
+        12000,
+        template,
+        sectionNames
       );
       return { rawCards, modelUsed: FALLBACK_MODEL };
     }
