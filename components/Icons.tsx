@@ -234,6 +234,14 @@ export function MenuIcon({ size = 20, className }: IconProps) {
   );
 }
 
+export function ChevronDownIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg {...baseProps(size, className)}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 export const ICON_CHOICES = [
   { key: "auto", label: "Match card type" },
   { key: "eye", label: "Eye (Look)" },

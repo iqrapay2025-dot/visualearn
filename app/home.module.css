@@ -7,12 +7,12 @@
 .main {
   flex: 1;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 20px 24px 64px;
+  padding: 28px 24px 72px;
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 56px;
 }
 
 @keyframes heroFadeIn {
@@ -24,57 +24,172 @@
   }
 }
 
-.toolFirstSection {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+.heroSection {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 36px;
   animation: heroFadeIn var(--dur-slow) var(--ease-out) both;
 }
 
-.heroIntro {
+.heroCopy {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 16px;
+  min-width: 0;
+}
+
+.eyebrow,
+.sectionTag {
+  display: inline-block;
+  width: fit-content;
+  font-family: var(--font-lexend), sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background-color: var(--yellow-100);
+  color: var(--navy-700);
 }
 
 .h1 {
-  font-size: clamp(24px, 4vw, 42px);
+  font-size: clamp(32px, 4.4vw, 52px);
   font-weight: 700;
   color: var(--text-primary);
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 
 .subLine {
-  font-size: clamp(15px, 1.8vw, 18px);
+  font-size: clamp(16px, 1.9vw, 19px);
   color: var(--text-secondary);
-  line-height: 1.45;
+  line-height: 1.5;
+  max-width: 46ch;
 }
 
-.loadingBox {
-  padding: 28px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 20px;
-  text-align: center;
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.primaryCta,
+.secondaryCta,
+.inlineBtn {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 12px 24px;
+  font-size: 15.5px;
+  font-weight: 700;
+  background-image: none;
+  width: fit-content;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.primaryCta {
+  background-color: var(--orange-500);
+  color: var(--navy-700);
+}
+
+.secondaryCta {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+}
+
+.inlineBtn {
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: 14.5px;
+  background-color: var(--navy-700);
+  color: #FFFFFF;
+}
+
+@media (hover: hover) {
+  .primaryCta:hover {
+    transform: translateY(-2px);
+    background-color: var(--orange-300);
+  }
+
+  .secondaryCta:hover {
+    transform: translateY(-2px);
+    background-color: var(--bg-surface-muted);
+    border-color: var(--navy-500);
+  }
+
+  .inlineBtn:hover {
+    transform: translateY(-2px);
+    background-color: var(--navy-500);
+  }
+}
+
+.primaryCta:active,
+.secondaryCta:active,
+.inlineBtn:active {
+  transform: scale(0.98);
+}
+
+.trustRow {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 4px;
+}
+
+.trustRow li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
   color: var(--text-secondary);
+}
+
+.trustRow svg {
+  color: var(--approved-text);
 }
 
 .sectionBlock {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .h2 {
-  font-size: clamp(21px, 2.8vw, 26px);
+  font-size: clamp(23px, 3vw, 32px);
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .h2Light {
-  font-size: clamp(21px, 2.8vw, 26px);
+  font-size: clamp(22px, 2.8vw, 28px);
   font-weight: 600;
   color: #FFFFFF;
+}
+
+.bodyText {
+  font-size: 16.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 54ch;
 }
 
 /* How it works (3 steps) */
@@ -82,14 +197,15 @@
   list-style: none;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 
 .stepCard {
-  border-radius: 18px;
-  padding: 20px;
-  font-size: 16px;
-  font-weight: 700;
+  border-radius: 22px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   color: var(--navy-700);
   transition: transform var(--dur-base) var(--ease-out);
 }
@@ -106,10 +222,82 @@
   background-color: var(--orange-50);
 }
 
+.stepNum {
+  font-family: var(--font-lexend), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.72);
+  width: fit-content;
+  color: var(--navy-700);
+}
+
+.stepTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--navy-700);
+}
+
+.stepDesc {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--navy-500);
+}
+
 @media (hover: hover) {
   .stepCard:hover {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
   }
+}
+
+/* Spotlight image + story rows */
+.spotlightRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 36px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
+  padding: clamp(18px, 3vw, 32px);
+}
+
+.spotlightReverse .spotlightMedia {
+  order: 2;
+}
+
+.spotlightReverse .spotlightCopy {
+  order: 1;
+}
+
+.spotlightMedia {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface-muted);
+}
+
+.spotlightImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .spotlightRow:hover .spotlightImg {
+    transform: scale(1.02);
+  }
+}
+
+.spotlightCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
 /* Why not just use a chatbot? */
@@ -120,17 +308,17 @@
 .chatbotCard {
   background-color: var(--navy-700);
   color: #FFFFFF;
-  border-radius: 22px;
-  padding: clamp(22px, 3.5vw, 34px);
+  border-radius: 24px;
+  padding: clamp(24px, 3.5vw, 38px);
   display: flex;
   align-items: flex-start;
-  gap: 18px;
+  gap: 20px;
 }
 
 .chatbotIcon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
   background-color: var(--yellow-500);
   color: var(--navy-700);
   display: inline-flex;
@@ -142,7 +330,7 @@
 .chatbotText {
   margin-top: 8px;
   font-size: 16.5px;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--navy-100);
   max-width: 68ch;
 }
@@ -151,37 +339,39 @@
 .featuresGrid {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 14px;
 }
 
 .featureItem {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  padding: 16px 18px;
+  border-radius: 18px;
+  padding: 18px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   font-size: 15.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
   transition:
     transform var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
 @media (hover: hover) {
   .featureItem:hover {
     transform: translateY(-2px);
     border-color: var(--border-strong);
+    box-shadow: 0 10px 22px rgba(20, 39, 78, 0.06);
   }
 }
 
 .featureIcon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   background-color: var(--yellow-100);
   color: var(--navy-700);
   display: inline-flex;
@@ -190,7 +380,56 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 820px) {
+/* Bottom CTA Band */
+.ctaBand {
+  background-color: var(--yellow-50);
+  border: 1px solid var(--yellow-300);
+  border-radius: 24px;
+  padding: clamp(24px, 3.5vw, 38px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.ctaBandCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ctaBandActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  .inlineBtn {
+    background-color: var(--yellow-500);
+    color: var(--navy-700);
+  }
+
+  .ctaBand {
+    background-color: var(--bg-surface);
+    border-color: var(--border-strong);
+  }
+}
+
+@media (max-width: 920px) {
+  .heroSection,
+  .spotlightRow {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .spotlightReverse .spotlightMedia,
+  .spotlightReverse .spotlightCopy {
+    order: initial;
+  }
+
   .stepsGrid {
     grid-template-columns: 1fr;
   }
@@ -198,20 +437,20 @@
 
 @media (max-width: 640px) {
   .main {
-    padding: 12px 16px 44px;
-    gap: 28px;
+    padding: 16px 16px 48px;
+    gap: 36px;
   }
 
-  .toolFirstSection {
-    gap: 10px;
+  .heroActions,
+  .ctaBandActions {
+    width: 100%;
   }
 
-  .h1 {
-    font-size: 24px;
-  }
-
-  .subLine {
-    font-size: 14.5px;
+  .primaryCta,
+  .secondaryCta {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 12px 18px;
   }
 
   .chatbotCard {
@@ -227,7 +466,8 @@
   }
 
   .stepCard:hover,
-  .featureItem:hover {
+  .featureItem:hover,
+  .spotlightRow:hover .spotlightImg {
     transform: none;
   }
 }

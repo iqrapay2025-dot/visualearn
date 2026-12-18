@@ -2,9 +2,17 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { LessonCard } from "@/lib/validate";
+import type { CardType, LessonCard } from "@/lib/validate";
 import { ArrowLeftIcon, ArrowRightIcon, CardVisualIcon } from "@/components/Icons";
 import styles from "./PresentMode.module.css";
+
+const TYPE_BADGES: Record<CardType, string> = {
+  do: "DO",
+  dont: "DO NOT",
+  fact: "FACT",
+  step: "STEP",
+  vocab: "WORD",
+};
 
 interface PresentModeProps {
   cards: LessonCard[];
@@ -95,7 +103,7 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
           }`}
         >
           <div className={styles.slideHeader}>
-            <span className={styles.slideBadge}>{card.type.toUpperCase()}</span>
+            <span className={styles.slideBadge}>{TYPE_BADGES[card.type]}</span>
             {!card.approved && (
               <span className={styles.unapprovedWarn}>Check before use</span>
             )}

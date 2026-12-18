@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { CustomSelect, type CustomSelectOption } from "@/components/CustomSelect";
 import { CARD_TYPES, type CardType, type LessonCard } from "@/lib/validate";
 import { CardVisualIcon, CheckIcon, EditIcon, ICON_CHOICES } from "@/components/Icons";
 import styles from "./CardGrid.module.css";
@@ -19,6 +20,16 @@ const TYPE_LABELS: Record<CardType, string> = {
   step: "Step",
   vocab: "Word",
 };
+
+const TYPE_OPTIONS: CustomSelectOption[] = CARD_TYPES.map((t) => ({
+  value: t,
+  label: TYPE_LABELS[t],
+}));
+
+const ICON_OPTIONS: CustomSelectOption[] = ICON_CHOICES.map((opt) => ({
+  value: opt.key,
+  label: opt.label,
+}));
 
 export function CardGrid({
   cards,
@@ -58,7 +69,9 @@ export function CardGrid({
         return (
           <article
             key={card.id}
-            className={`${styles.card} ${card.approved ? styles.cardApproved : ""}`}
+            className={`${styles.card} ${card.approved ? styles.cardApproved : ""} ${
+              isEditing ? styles.cardEditing : ""
+            }`}
             style={{ "--card-index": index } as React.CSSProperties}
             tabIndex={0}
           >
@@ -82,34 +95,22 @@ export function CardGrid({
                 }}
               >
                 <div className={styles.editRow}>
-                  <label className={styles.editLabel}>
-                    Card type
-                    <select
-                      value={draftType}
-                      onChange={(e) => setDraftType(e.target.value as CardType)}
-                      className={styles.editInput}
-                    >
-                      {CARD_TYPES.map((t) => (
-                        <option key={t} value={t}>
-                          {TYPE_LABELS[t]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className={styles.editLabel}>
-                    Picture icon
-                    <select
-                      value={draftIcon}
-                      onChange={(e) => setDraftIcon(e.target.value)}
-                      className={styles.editInput}
-                    >
-                      {ICON_CHOICES.map((opt) => (
-                        <option key={opt.key} value={opt.key}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <CustomSelect
+                    id={`card-type-${card.id}`}
+                    label="Card type"
+                    value={draftType}
+                    options={TYPE_OPTIONS}
+                    compact
+                    onChange={(val) => setDraftType(val as CardType)}
+                  />
+                  <CustomSelect
+                    id={`card-icon-${card.id}`}
+                    label="Picture icon"
+                    value={draftIcon}
+                    options={ICON_OPTIONS}
+                    compact
+                    onChange={setDraftIcon}
+                  />
                 </div>
 
                 <label className={styles.editLabel}>
@@ -200,7 +201,7 @@ export function CardGrid({
                           <span>Approved</span>
                         </>
                       ) : (
-                        <span>Approved</span>
+                        <span>Approve</span>
                       )}
                     </button>
                   </div>

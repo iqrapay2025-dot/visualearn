@@ -133,3 +133,24 @@
   - `npm run build`: exit 0 (`/api/cards`, `/api/extract`, `/api/template`, `/`, `/studio`, `/samples`, `/about`)
   - Live `POST /api/extract` (`.pptx` + `.txt`): HTTP 200 (`2` files, `1` section); `.exe` upload rejected HTTP 400.
   - Live `POST /api/cards` with `lesson-slides.json`: HTTP 200, `3` grounded cards (`Key points`), `gemini-3.5-flash-lite`.
+
+## Home Overview Redesign, Custom Studio Selects & Full PM / UI-UX / QA Audit
+- **Human request:** Make the Home page (`/`) a visual product overview with interactive picture previews (no Studio input/select controls embedded on `/`), keep `"Make cards"` and `"Studio"` navigation, upgrade Studio's select dropdowns (`Class level`, `Subject`, `Template`), and run a full PM + UI/UX + QA audit across every flow.
+- **Actions:**
+  - Generated and compressed 3 classroom WebP visuals in `public/images/` (`hero-classroom.webp` 91.6 KB `1200x800`, `teacher-studio.webp` 79.7 KB `960x640`, `cards-desk.webp` 74.5 KB `960x640`) matching brand colours with zero watermarks or summit/partner logos.
+  - Built accessible ARIA `<CustomSelect />` (`components/CustomSelect.tsx`, `components/CustomSelect.module.css`) supporting flat options with descriptions, grouped sections, keyboard navigation (`ArrowUp`/`ArrowDown`/`Home`/`End`/`Enter`/`Escape` + type-ahead), and smooth reduced-motion-safe popovers; replaced native `<select>` elements in `components/VisualLearnApp.tsx` (`Class level`, `Subject`), `components/TemplatePicker.tsx` (`Template`, `Kind`), and `components/CardGrid.tsx` (`Card type`, `Picture icon`).
+  - Removed the nested `<form>` bug inside `components/TemplatePicker.tsx` (replaced with `role="region"` + `type="button"` save action) and updated `app/studio/page.tsx` metadata to reflect PDF/DOCX/PPTX/TXT/photo uploads.
+  - Built `components/HomeShowcase.tsx` + `components/HomeShowcase.module.css` and redesigned `app/page.tsx` + `app/home.module.css` as a visual overview with Hero, interactive `"Preview sample cards"` tabs (`Road Safety`, `Plants`, `Five Pillars`), `"How it works"`, two editorial image spotlight sections, `"Why not just use a chatbot?"`, verified `"Features"`, closing CTA, and verbatim text-only `<SiteFooter />`.
+- **PM / UI-UX / QA Audit Issues Found & Fixed:**
+  1. Compact `"Picture icon"` trigger truncated `"Eye (Look)"` inside the desktop card editor -> stacked `.editRow` to 1 column inside `CardGrid.module.css` (re-verified full label visible).
+  2. Mobile drawer open state left the header's toggle button exposed to accessibility tree alongside the drawer close button -> added `aria-hidden` + `inert` on `<header>` when `drawerOpen` is true (re-verified single `"Close menu"` button in accessibility snapshot).
+  3. `/samples` offline card #3 displayed `"DONT"` and Present mode displayed `card.type.toUpperCase()` -> mapped all card type badges uniformly (`DO`, `DO NOT`, `FACT`, `STEP`, `WORD`) across `app/samples/page.tsx`, `components/PresentMode.tsx`, and `components/CardGrid.tsx`.
+  4. Bottom-right toast overlapped action buttons on Studio -> moved `.toast` to `top: 76px; right: 20px` above action controls (re-verified non-overlapping).
+  5. Tightened `<Reveal>` `IntersectionObserver` margin (`120px 0px 80px 0px`) and `250ms` reveal so sections settle promptly on fast scroll.
+- **Verification Results:**
+  - `npm run typecheck`: exit 0
+  - `npm run lint`: exit 0
+  - `npm test`: `15/15` passed across 3 files (`templates.test.ts`, `validate.test.ts`, `extract.test.ts`)
+  - `npm run build`: exit 0
+  - Full Playwright QA (`http://localhost:3000` at Desktop `1280x800` and Mobile `375x667`): `0` console errors, `0` page errors, `0` HTTP `>= 400` responses, zero horizontal overflow across `/`, `/studio`, `/samples`, `/about`; all 3 images rendered cleanly; `.pptx` downloaded (`85,405` bytes).
+- **JUMAH:** Review the updated Home overview, Studio dropdowns, and mobile/desktop flows; approve when ready to complete Checkpoint 5 (Submission Pack: `README.md`, pitch, demo script, submission details, video script, and PDF slides).

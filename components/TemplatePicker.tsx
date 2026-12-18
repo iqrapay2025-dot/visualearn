@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import { CustomSelect, type CustomSelectGroup, type CustomSelectOption } from "@/components/CustomSelect";
+import { LayersIcon } from "@/components/Icons";
 import {
   BUILTIN_TEMPLATES,
   type LessonTemplate,
@@ -15,6 +17,18 @@ interface TemplatePickerProps {
   onError: (msg: string) => void;
 }
 
+const KIND_LABELS: Record<LessonTemplate["kind"], string> = {
+  flashcard: "Flashcard",
+  slides: "Slides",
+  worksheet: "Worksheet",
+};
+
+const KIND_OPTIONS: CustomSelectOption[] = [
+  { value: "flashcard", label: "Flashcard", description: "4 cards per page" },
+  { value: "slides", label: "Slides", description: "Wide screen presentation" },
+  { value: "worksheet", label: "Worksheet", description: "Printed class sheet" },
+];
+
 export function TemplatePicker({
   selectedId,
   customTemplates,
@@ -25,6 +39,31 @@ export function TemplatePicker({
   const fileRef = useRef<HTMLInputElement>(null);
   const [extracting, setExtracting] = useState(false);
   const [draft, setDraft] = useState<LessonTemplate | null>(null);
+
+  const templateGroups: CustomSelectGroup[] = useMemo(() => {
+    const groups: CustomSelectGroup[] = [
+      {
+        label: "Built-in sample templates (not official)",
+        options: BUILTIN_TEMPLATES.map((t) => ({
+          value: t.id,
+          label: t.name,
+          description: `${KIND_LABELS[t.kind]} · ${t.layout.cardsPerPrintPage}/page`,
+        })),
+      },
+    ];
+
+    if (customTemplates.length > 0) {
+      groups.push({
+        label: "My saved templates",
+        options: customTemplates.map((t) => ({
+          value: t.id,
+          label: t.name,
+          description: `${KIND_LABELS[t.kind]} · Browser saved`,
+        })),
+      });
+    }
+    return groups;
+  }, [customTemplates]);
 
   async function handleSampleUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -59,42 +98,35 @@ export function TemplatePicker({
     }
   }
 
-  function handleConfirmDraft(e: React.FormEvent) {
-    e.preventDefault();
+  function handleConfirmDraft() {
     if (!draft) return;
-    onSaveCustom(draft);
-    onSelect(draft.id);
+    const trimmedName = draft.name.trim();
+    if (!trimmedName) {
+      onError("Please enter a template name before saving.");
+      return;
+    }
+    const cleanDraft: LessonTemplate = {
+      ...draft,
+      name: trimmedName,
+    };
+    onSaveCustom(cleanDraft);
+    onSelect(cleanDraft.id);
     setDraft(null);
   }
 
   return (
     <div className={styles.wrap}>
       <div className={styles.row}>
-        <label className={styles.field}>
-          <span className={styles.label}>Template</span>
-          <select
+        <div className={styles.field}>
+          <CustomSelect
+            id="studio-template"
+            label="Template"
             value={selectedId}
-            onChange={(e) => onSelect(e.target.value)}
-            className={styles.select}
-          >
-            <optgroup label="Built-in sample templates (not official)">
-              {BUILTIN_TEMPLATES.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </optgroup>
-            {customTemplates.length > 0 && (
-              <optgroup label="My saved templates">
-                {customTemplates.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-          </select>
-        </label>
+            groups={templateGroups}
+            onChange={onSelect}
+            leadingIcon={<LayersIcon size={15} />}
+          />
+        </div>
 
         <input
           ref={fileRef}
@@ -115,7 +147,7 @@ export function TemplatePicker({
       </div>
 
       {draft && (
-        <form onSubmit={handleConfirmDraft} className={styles.confirmBox}>
+        <div className={styles.confirmBox} role="region" aria-label="Confirm your template">
           <p className={styles.confirmTitle}>Confirm your template (saved in browser only)</p>
           <div className={styles.confirmGrid}>
             <label className={styles.confirmLabel}>
@@ -128,23 +160,21 @@ export function TemplatePicker({
                 className={styles.input}
               />
             </label>
-            <label className={styles.confirmLabel}>
-              Kind
-              <select
+            <div className={styles.confirmSelectSlot}>
+              <CustomSelect
+                id="template-draft-kind"
+                label="Kind"
                 value={draft.kind}
-                onChange={(e) =>
+                options={KIND_OPTIONS}
+                compact
+                onChange={(val) =>
                   setDraft({
                     ...draft,
-                    kind: e.target.value as LessonTemplate["kind"],
+                    kind: val as LessonTemplate["kind"],
                   })
                 }
-                className={styles.input}
-              >
-                <option value="flashcard">Flashcard</option>
-                <option value="slides">Slides</option>
-                <option value="worksheet">Worksheet</option>
-              </select>
-            </label>
+              />
+            </div>
             <label className={styles.confirmLabel}>
               Header wording
               <input
@@ -175,7 +205,7 @@ export function TemplatePicker({
             </label>
           </div>
           <div className={styles.confirmActions}>
-            <button type="submit" className={styles.saveBtn}>
+            <button type="button" onClick={handleConfirmDraft} className={styles.saveBtn}>
               Save template
             </button>
             <button
@@ -186,7 +216,7 @@ export function TemplatePicker({
               Cancel
             </button>
           </div>
-        </form>
+        </div>
       )}
     </div>
   );

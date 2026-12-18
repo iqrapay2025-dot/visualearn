@@ -31,6 +31,17 @@
   animation-delay: calc(var(--card-index, 0) * 60ms);
 }
 
+.cardEditing {
+  overflow: visible;
+  z-index: 20;
+  position: relative;
+}
+
+.cardEditing .band {
+  border-top-left-radius: 17px;
+  border-top-right-radius: 17px;
+}
+
 .cardApproved {
   border-color: var(--approved-border);
 }
@@ -314,8 +325,8 @@
 
 .editRow {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1fr;
+  gap: 10px;
 }
 
 .editLabel {
@@ -342,6 +353,12 @@
   display: flex;
   gap: 8px;
   margin-top: 4px;
+}
+
+@media (max-width: 480px) {
+  .editRow {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

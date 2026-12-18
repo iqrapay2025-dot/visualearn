@@ -7,7 +7,7 @@ import { StudioClient } from "@/components/StudioClient";
 export const metadata: Metadata = {
   title: "Card Studio — VisualLearn",
   description:
-    "Paste a teacher's lesson note or upload a .txt file to generate source-checked classroom picture cards.",
+    "Paste a teacher's lesson note or upload PDF, DOCX, PPTX, TXT or photo files to generate source-checked classroom picture cards.",
 };
 
 export default function StudioPage() {

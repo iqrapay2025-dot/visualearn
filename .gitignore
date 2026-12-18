@@ -44,3 +44,6 @@ assets/logo-original.jpg
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
+.env*

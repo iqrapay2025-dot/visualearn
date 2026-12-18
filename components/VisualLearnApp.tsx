@@ -2,12 +2,15 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { CardGrid } from "@/components/CardGrid";
+import { CustomSelect, type CustomSelectOption } from "@/components/CustomSelect";
 import { PresentMode } from "@/components/PresentMode";
 import { TemplatePicker } from "@/components/TemplatePicker";
 import { UploadBox } from "@/components/UploadBox";
 import {
+  BookOpenIcon,
   CardVisualIcon,
   CloseIcon,
+  LayersIcon,
   MonitorIcon,
   PrinterIcon,
   UploadIcon,
@@ -32,6 +35,18 @@ import type { LessonCard } from "@/lib/validate";
 import styles from "./VisualLearnApp.module.css";
 
 const STORAGE_KEY = "visuallearn:last-session:v1";
+
+const LEVEL_OPTIONS: CustomSelectOption[] = [
+  { value: "Primary 1-3", label: "Primary 1-3", description: "Ages 6–8" },
+  { value: "Primary 4-6", label: "Primary 4-6", description: "Ages 9–11" },
+  { value: "JSS 1-3", label: "JSS 1-3", description: "Junior Secondary" },
+  { value: "SSS 1-3", label: "SSS 1-3", description: "Senior Secondary" },
+];
+
+const SUBJECT_OPTIONS: CustomSelectOption[] = SUBJECTS.map((subj) => ({
+  value: subj,
+  label: subj,
+}));
 
 interface ToastMessage {
   id: number;
@@ -315,35 +330,23 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
       <section className={styles.workspace} aria-label="Lesson note input">
         <form onSubmit={handleMakeCards} className={styles.form}>
           <div className={styles.selectors}>
-            <label className={styles.field}>
-              <span className={styles.labelText}>Class level</span>
-              <select
-                value={level}
-                onChange={(e) => setLevel(e.target.value as LevelOption)}
-                className={styles.select}
-              >
-                {LEVELS.map((lvl) => (
-                  <option key={lvl} value={lvl}>
-                    {lvl}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <CustomSelect
+              id="studio-level"
+              label="Class level"
+              value={level}
+              options={LEVEL_OPTIONS}
+              onChange={(val) => setLevel(val as LevelOption)}
+              leadingIcon={<LayersIcon size={15} />}
+            />
 
-            <label className={styles.field}>
-              <span className={styles.labelText}>Subject</span>
-              <select
-                value={subject}
-                onChange={(e) => setSubject(e.target.value as SubjectOption)}
-                className={styles.select}
-              >
-                {SUBJECTS.map((subj) => (
-                  <option key={subj} value={subj}>
-                    {subj}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <CustomSelect
+              id="studio-subject"
+              label="Subject"
+              value={subject}
+              options={SUBJECT_OPTIONS}
+              onChange={(val) => setSubject(val as SubjectOption)}
+              leadingIcon={<BookOpenIcon size={15} />}
+            />
           </div>
 
           <label className={styles.field}>

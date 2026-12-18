@@ -38,7 +38,11 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className={`${styles.header} no-print`}>
+      <header
+        className={`${styles.header} no-print`}
+        aria-hidden={drawerOpen || undefined}
+        inert={drawerOpen}
+      >
         <div className={styles.inner}>
           <Link href="/" className={`${styles.brand} vl-brand-link`}>
             <Logo className={styles.logo} decorative />

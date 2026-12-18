@@ -6,7 +6,16 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { Reveal } from "@/components/Reveal";
 import { ArrowRightIcon, CardVisualIcon, ShieldCheckIcon } from "@/components/Icons";
 import { OFFLINE_SAMPLE_CARDS, SAMPLE_NOTES } from "@/lib/constants";
+import type { CardType } from "@/lib/validate";
 import styles from "./samples.module.css";
+
+const TYPE_BADGES: Record<CardType, string> = {
+  do: "DO",
+  dont: "DO NOT",
+  fact: "FACT",
+  step: "STEP",
+  vocab: "WORD",
+};
 
 export const metadata: Metadata = {
   title: "Sample Lessons — VisualLearn",
@@ -76,7 +85,7 @@ export default function SamplesPage() {
             <div className={styles.offlineGrid}>
               {OFFLINE_SAMPLE_CARDS.map((card) => (
                 <article key={card.id} className={styles.miniCard}>
-                  <span className={styles.miniType}>{card.type.toUpperCase()}</span>
+                  <span className={styles.miniType}>{TYPE_BADGES[card.type]}</span>
                   <div className={styles.miniIconBadge} aria-hidden="true">
                     <CardVisualIcon
                       type={card.type}
