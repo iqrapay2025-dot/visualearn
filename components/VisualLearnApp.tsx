@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Logo, Wordmark } from "@/components/Logo";
 import { CardGrid } from "@/components/CardGrid";
 import { PresentMode } from "@/components/PresentMode";
 import {
@@ -23,7 +22,11 @@ interface ToastMessage {
   text: string;
 }
 
-export function VisualLearnApp() {
+interface VisualLearnAppProps {
+  initialSample?: string | null;
+}
+
+export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
   const [level, setLevel] = useState<LevelOption>("Primary 4-6");
   const [subject, setSubject] = useState<SubjectOption>("Civic Education");
   const [note, setNote] = useState("");
@@ -37,9 +40,39 @@ export function VisualLearnApp() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Restore last cards safely from localStorage after mount (avoids SSR hydration mismatch)
+  // Restore last cards or apply requested sample param safely after mount
   useEffect(() => {
     const timer = window.setTimeout(() => {
+      if (initialSample === "offline") {
+        const sample = SAMPLE_NOTES[0];
+        setLevel(sample.level);
+        setSubject(sample.subject);
+        setNote(sample.note);
+        setCards(OFFLINE_SAMPLE_CARDS.map((c) => ({ ...c, approved: false })));
+        setModelUsed("offline-sample");
+        setGenerationKey((k) => k + 1);
+        setErrorMsg(null);
+        setToast({
+          id: Date.now(),
+          kind: "info",
+          text: "Loaded offline Road Safety sample. Review and approve cards before presenting.",
+        });
+        return;
+      }
+
+      if (initialSample) {
+        const matched = SAMPLE_NOTES.find((s) => s.id === initialSample);
+        if (matched) {
+          setLevel(matched.level);
+          setSubject(matched.subject);
+          setNote(matched.note);
+          setCards([]);
+          setModelUsed(null);
+          setErrorMsg(null);
+          return;
+        }
+      }
+
       try {
         const saved = window.localStorage.getItem(STORAGE_KEY);
         if (!saved) return;
@@ -60,7 +93,7 @@ export function VisualLearnApp() {
       }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [initialSample]);
 
   // Save changes safely to localStorage
   useEffect(() => {
@@ -232,204 +265,186 @@ export function VisualLearnApp() {
 
   return (
     <>
-      <div className={`${styles.shell} no-print`}>
-        <header className={styles.header}>
-          <div className={styles.headerInner}>
-            <a href="#main-content" className={`${styles.brand} vl-brand-link`}>
-              <Logo className={styles.brandLogo} decorative />
-              <Wordmark className={styles.brandWordmark} />
-            </a>
-            <span className={styles.headerTag}>Nigerian Classroom Cards</span>
-          </div>
-        </header>
+      <main id="main-content" className={`${styles.main} no-print`}>
+        <section className={styles.hero} aria-labelledby="studio-heading">
+          <span className={styles.badge}>CARD STUDIO · TEACHER WORKSPACE</span>
+          <h1 id="studio-heading" className={styles.h1}>
+            Turn your lesson note into picture cards
+          </h1>
+          <p className={styles.subtitle}>
+            Paste your lesson note or upload a <code>.txt</code> file, review every card, and
+            project or print A4 handouts for your class.
+          </p>
+        </section>
 
-        <main id="main-content" className={styles.main}>
-          <section className={styles.hero} aria-labelledby="hero-heading">
-            <h1 id="hero-heading" className={styles.h1}>
-              Turn lesson notes into picture cards
-            </h1>
-            <p className={styles.subtitle}>
-              Paste your lesson note below to get simple, source-checked cards you can project
-              or print on A4—no pupil phones needed.
-            </p>
-          </section>
-
-          <section className={styles.workspace} aria-label="Lesson note input">
-            <form onSubmit={handleMakeCards} className={styles.form}>
-              <div className={styles.selectors}>
-                <label className={styles.field}>
-                  <span className={styles.labelText}>Class level</span>
-                  <select
-                    value={level}
-                    onChange={(e) => setLevel(e.target.value as LevelOption)}
-                    className={styles.select}
-                  >
-                    {LEVELS.map((lvl) => (
-                      <option key={lvl} value={lvl}>
-                        {lvl}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className={styles.field}>
-                  <span className={styles.labelText}>Subject</span>
-                  <select
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value as SubjectOption)}
-                    className={styles.select}
-                  >
-                    {SUBJECTS.map((subj) => (
-                      <option key={subj} value={subj}>
-                        {subj}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-
-              <div className={styles.sampleBar}>
-                <span className={styles.sampleBarLabel}>Try a sample note:</span>
-                <div className={styles.sampleChips}>
-                  {SAMPLE_NOTES.map((sample) => (
-                    <button
-                      key={sample.id}
-                      type="button"
-                      onClick={() => handleFillSampleNote(sample.id)}
-                      className={styles.sampleChip}
-                    >
-                      {sample.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
+        <section className={styles.workspace} aria-label="Lesson note input">
+          <form onSubmit={handleMakeCards} className={styles.form}>
+            <div className={styles.selectors}>
               <label className={styles.field}>
-                <span className={styles.labelText}>Teacher&apos;s lesson note</span>
-                <textarea
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  rows={5}
-                  placeholder="Paste your lesson note here (for example: Plants need water, sunlight and air to grow. Roots take in water. Leaves make food using sunlight.)"
-                  className={styles.textarea}
-                />
+                <span className={styles.labelText}>Class level</span>
+                <select
+                  value={level}
+                  onChange={(e) => setLevel(e.target.value as LevelOption)}
+                  className={styles.select}
+                >
+                  {LEVELS.map((lvl) => (
+                    <option key={lvl} value={lvl}>
+                      {lvl}
+                    </option>
+                  ))}
+                </select>
               </label>
 
-              <div className={styles.noteMetaRow}>
-                <p className={styles.privacyHint}>
-                  Only facts in your note are used. Please use sample or non-sensitive material (no
-                  pupil personal data).
-                </p>
-                <span className={styles.charCount}>{note.length} chars</span>
-              </div>
-
-              {errorMsg && (
-                <div className={styles.errorBanner} role="alert">
-                  <p>{errorMsg}</p>
-                  <button
-                    type="button"
-                    onClick={() => setErrorMsg(null)}
-                    className={styles.dismissBtn}
-                    aria-label="Dismiss error"
-                  >
-                    Dismiss
-                  </button>
-                </div>
-              )}
-
-              <div className={styles.actionRow}>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className={styles.primaryBtn}
+              <label className={styles.field}>
+                <span className={styles.labelText}>Subject</span>
+                <select
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value as SubjectOption)}
+                  className={styles.select}
                 >
-                  {loading ? "Making cards..." : "Make cards"}
-                </button>
+                  {SUBJECTS.map((subj) => (
+                    <option key={subj} value={subj}>
+                      {subj}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
 
+            <div className={styles.sampleBar}>
+              <span className={styles.sampleBarLabel}>Quick fill sample:</span>
+              <div className={styles.sampleChips}>
+                {SAMPLE_NOTES.map((sample) => (
+                  <button
+                    key={sample.id}
+                    type="button"
+                    onClick={() => handleFillSampleNote(sample.id)}
+                    className={styles.sampleChip}
+                  >
+                    {sample.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <label className={styles.field}>
+              <span className={styles.labelText}>Teacher&apos;s lesson note</span>
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={5}
+                placeholder="Paste your lesson note here (for example: Plants need water, sunlight and air to grow. Roots take in water. Leaves make food using sunlight.)"
+                className={styles.textarea}
+              />
+            </label>
+
+            <div className={styles.noteMetaRow}>
+              <p className={styles.privacyHint}>
+                Only facts in your note are used. Please use sample or non-sensitive material (no
+                pupil personal data).
+              </p>
+              <span className={styles.charCount}>{note.length} chars</span>
+            </div>
+
+            {errorMsg && (
+              <div className={styles.errorBanner} role="alert">
+                <p>{errorMsg}</p>
                 <button
                   type="button"
-                  onClick={handleLoadOfflineSample}
+                  onClick={() => setErrorMsg(null)}
+                  className={styles.dismissBtn}
+                  aria-label="Dismiss error"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
+
+            <div className={styles.actionRow}>
+              <button
+                type="submit"
+                disabled={loading}
+                className={styles.primaryBtn}
+              >
+                {loading ? "Making cards..." : "Make cards"}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleLoadOfflineSample}
+                className={styles.secondaryBtn}
+              >
+                Load sample
+              </button>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".txt,text/plain"
+                onChange={handleTxtUpload}
+                className={styles.hiddenFile}
+                aria-label="Upload a .txt lesson note"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className={styles.outlineBtn}
+              >
+                Upload .txt
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {cards.length > 0 && (
+          <section className={styles.results} aria-labelledby="cards-heading">
+            <div className={styles.resultsBar}>
+              <div>
+                <h2 id="cards-heading" className={styles.h2}>
+                  Lesson cards ({cards.length})
+                </h2>
+                <p className={styles.reviewStatus}>
+                  Teacher check: <strong>{approvedCount} of {cards.length} approved</strong>
+                  {modelUsed ? ` · Source: ${modelUsed}` : ""}
+                </p>
+              </div>
+
+              <div className={styles.resultsActions}>
+                {approvedCount < cards.length && (
+                  <button
+                    type="button"
+                    onClick={handleApproveAll}
+                    className={styles.outlineBtn}
+                  >
+                    Approve all
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsPresenting(true)}
                   className={styles.secondaryBtn}
                 >
-                  Load sample
+                  Present
                 </button>
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".txt,text/plain"
-                  onChange={handleTxtUpload}
-                  className={styles.hiddenFile}
-                  aria-label="Upload a .txt lesson note"
-                />
                 <button
                   type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className={styles.outlineBtn}
+                  onClick={() => window.print()}
+                  className={styles.navyBtn}
                 >
-                  Upload .txt
+                  Print cards
                 </button>
               </div>
-            </form>
+            </div>
+
+            <CardGrid
+              cards={cards}
+              generationKey={generationKey}
+              onUpdateCard={handleUpdateCard}
+              onToggleApprove={handleToggleApprove}
+            />
           </section>
-
-          {cards.length > 0 && (
-            <section className={styles.results} aria-labelledby="cards-heading">
-              <div className={styles.resultsBar}>
-                <div>
-                  <h2 id="cards-heading" className={styles.h2}>
-                    Lesson cards ({cards.length})
-                  </h2>
-                  <p className={styles.reviewStatus}>
-                    Teacher check: <strong>{approvedCount} of {cards.length} approved</strong>
-                    {modelUsed ? ` · Source: ${modelUsed}` : ""}
-                  </p>
-                </div>
-
-                <div className={styles.resultsActions}>
-                  {approvedCount < cards.length && (
-                    <button
-                      type="button"
-                      onClick={handleApproveAll}
-                      className={styles.outlineBtn}
-                    >
-                      Approve all
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setIsPresenting(true)}
-                    className={styles.secondaryBtn}
-                  >
-                    Present
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className={styles.navyBtn}
-                  >
-                    Print cards
-                  </button>
-                </div>
-              </div>
-
-              <CardGrid
-                cards={cards}
-                generationKey={generationKey}
-                onUpdateCard={handleUpdateCard}
-                onToggleApprove={handleToggleApprove}
-              />
-            </section>
-          )}
-        </main>
-
-        <footer className={styles.footer}>
-          <div className={styles.footerInner}>
-            <p>Cards are drafts made by AI from your note.</p>
-            <p>Built at the Kwara AI Summit 2.0 AI Hackathon</p>
-          </div>
-        </footer>
-      </div>
+        )}
+      </main>
 
       {/* Toast notification */}
       {toast && (

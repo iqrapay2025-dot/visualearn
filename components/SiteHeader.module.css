@@ -1,0 +1,155 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: rgba(255, 251, 234, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1.5px solid var(--border-subtle);
+}
+
+.inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-primary);
+  background-image: none;
+}
+
+.logo {
+  width: 48px;
+  height: 16px;
+  color: var(--orange-500);
+}
+
+.wordmark {
+  font-size: 23px;
+}
+
+.navPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: 0 2px 8px rgba(20, 39, 78, 0.04);
+}
+
+.navLink {
+  padding: 7px 15px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background-image: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.navLinkActive {
+  background-color: var(--navy-700);
+  color: #FFFFFF;
+}
+
+@media (hover: hover) {
+  .navLink:not(.navLinkActive):hover {
+    background-color: var(--navy-50);
+    color: var(--navy-700);
+  }
+}
+
+.ctaGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.secondaryPill,
+.primaryPill {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  background-image: none;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.secondaryPill {
+  background-color: var(--yellow-500);
+  color: var(--navy-700);
+}
+
+.primaryPill {
+  background-color: var(--orange-500);
+  color: var(--navy-700);
+  box-shadow: 0 4px 12px rgba(236, 102, 75, 0.22);
+}
+
+@media (hover: hover) {
+  .secondaryPill:hover {
+    transform: translateY(-2px);
+    background-color: var(--yellow-300);
+  }
+
+  .primaryPill:hover {
+    transform: translateY(-2px);
+    background-color: var(--orange-300);
+    box-shadow: 0 6px 14px rgba(236, 102, 75, 0.28);
+  }
+}
+
+.secondaryPill:active,
+.primaryPill:active {
+  transform: translateY(0) scale(0.98);
+}
+
+@media (prefers-color-scheme: dark) {
+  .header {
+    background-color: rgba(10, 21, 48, 0.92);
+  }
+
+  .navLinkActive {
+    background-color: var(--yellow-500);
+    color: var(--navy-700);
+  }
+}
+
+@media (max-width: 820px) {
+  .inner {
+    justify-content: center;
+  }
+
+  .brand {
+    margin-right: auto;
+  }
+
+  .navPill {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .secondaryPill {
+    display: none;
+  }
+}

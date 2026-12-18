@@ -149,7 +149,7 @@ export async function generateCardsFromGemini(
         subject,
         level,
         note,
-        8000
+        4000
       );
       return { rawCards, modelUsed: PRIMARY_MODEL };
     } catch (err) {
