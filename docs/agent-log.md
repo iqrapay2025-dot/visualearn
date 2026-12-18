@@ -12,3 +12,10 @@
 ## Task 2 — Gemini API & Model Verification
 - **Command:** `GET https://generativelanguage.googleapis.com/v1beta/models` (with `x-goog-api-key` from `.env.local`).
 - **Result:** HTTP 200 OK. Confirmed both `gemini-3.8-flash` (primary) and `gemini-3.5-flash-lite` (fallback) exist and support `generateContent`. Logged in `docs/api-check.md` (no secrets).
+
+## Task 3 — Logo Tracing & Approval (Section 19)
+- **Action:** Kept `assets/logo-original.jpg` untouched and gitignored (`736x552`). Cropped tightly to the central open-book mark (`215, 225, 306x102`) to exclude the bottom-right watermark, upscaled 4x with `sharp`, and traced both the main bars and the 3 page-fold shadow accents using `potrace` (`alphaMax: 0.65`, `optTolerance: 0.15`). Rendered side-by-side comparison at `logo-comparison.png`.
+- **Human decision:** Jumah reviewed `logo-comparison.png` and approved the traced mark ("traced mark looks good").
+
+## Tasks 11, 12, 13 & 19 — Brand Tokens, Icons, OG Image, and SEO
+- **Action:** Saved `public/logo-mark.svg`, `components/Logo.tsx` (`<Logo />` + `<Wordmark />`), `public/favicon.svg`, `public/site.webmanifest`, generated `public/favicon.ico`, `public/apple-touch-icon.png`, `public/icon-192.png`, `public/icon-512.png` via `sharp`. Added `app/opengraph-image.tsx`, `app/sitemap.ts`, `app/robots.ts`, `Lexend`/`Nunito` fonts + Metadata/JSON-LD in `app/layout.tsx`, and brand/motion/print CSS variables in `app/globals.css`. Removed default Next.js placeholder SVGs.

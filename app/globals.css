@@ -1,49 +1,233 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand colour tokens (Section 14) */
+  --orange-50: #FDF0ED;
+  --orange-100: #F9D1C9;
+  --orange-300: #F4A393;
+  --orange-500: #EC664B;
+  --orange-700: #B8432B;
+  --orange-900: #5E291E;
+
+  --yellow-50: #FFFAEC;
+  --yellow-100: #FFEFC4;
+  --yellow-300: #FFDF8A;
+  --yellow-500: #FFC93C;
+  --yellow-700: #997924;
+  --yellow-900: #665018;
+
+  --navy-50: #E9ECF3;
+  --navy-100: #C4CBDC;
+  --navy-300: #7283A6;
+  --navy-500: #3D5588;
+  --navy-700: #14274E;
+  --navy-900: #0A1530;
+
+  /* Semantic theme tokens — light default */
+  --bg-page: #FFFBEA;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #FFFAEC;
+  --text-primary: #14274E;
+  --text-secondary: #3D5588;
+  --border-subtle: #C4CBDC;
+  --border-strong: #7283A6;
+  --focus-ring: #B8432B;
+
+  /* Status tokens */
+  --approved-bg: #E6F4EA;
+  --approved-text: #135E29;
+  --approved-border: #81C995;
+  --draft-bg: var(--yellow-100);
+  --draft-text: var(--navy-700);
+  --draft-border: var(--yellow-500);
+  --error-bg: var(--orange-50);
+  --error-text: var(--orange-900);
+  --error-border: var(--orange-700);
+
+  /* Motion tokens (Section 17) */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 350ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg-page: var(--navy-900);
+    --bg-surface: var(--navy-700);
+    --bg-surface-muted: #102042;
+    --text-primary: #FFFFFF;
+    --text-secondary: var(--navy-100);
+    --border-subtle: var(--navy-500);
+    --border-strong: var(--navy-300);
+    --focus-ring: var(--yellow-500);
+
+    --approved-bg: #123D24;
+    --approved-text: #C7F5D4;
+    --approved-border: #3B8C59;
+    --draft-bg: var(--yellow-900);
+    --draft-text: var(--yellow-100);
+    --draft-border: var(--yellow-500);
+    --error-bg: var(--orange-900);
+    --error-text: var(--orange-50);
+    --error-border: var(--orange-300);
   }
+
+  html {
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
 }
 
 html {
   height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
 body {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-nunito), system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+h1,
+h2,
+h3 {
+  font-family: var(--font-lexend), system-ui, sans-serif;
+  line-height: 1.2;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
 }
 
 a {
   color: inherit;
   text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  transition: background-size var(--dur-base) var(--ease-out);
 }
 
-@media (prefers-color-scheme: dark) {
+@media (hover: hover) {
+  a:hover {
+    background-size: 100% 2px;
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Wordmark & Logo styling (Section 14 & 17) */
+.vl-wordmark {
+  font-family: var(--font-lexend), system-ui, sans-serif;
+  letter-spacing: -0.5px;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.vl-wordmark-bold {
+  font-weight: 700;
+}
+
+.vl-wordmark-light {
+  font-weight: 300;
+}
+
+.vl-logo {
+  display: block;
+  flex-shrink: 0;
+}
+
+.vl-logo-bars,
+.vl-logo-fold {
+  transition: transform var(--dur-base) var(--ease-out);
+  transform-origin: center;
+}
+
+@media (hover: hover) {
+  .vl-brand-link:hover .vl-logo-bars,
+  .vl-brand-link:focus-visible .vl-logo-bars {
+    transform: translateY(-2px);
+  }
+
+  .vl-brand-link:hover .vl-logo-fold,
+  .vl-brand-link:focus-visible .vl-logo-fold {
+    transform: translateY(-2px);
+    transition-delay: 40ms;
+  }
+}
+
+/* Reduced motion fallback (Section 17) */
+@media (prefers-reduced-motion: reduce) {
   html {
-    color-scheme: dark;
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 100ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 100ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* Print view: A4, 4 cards per page, zero UI chrome, zero motion (Section 6 & 17) */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #14274E !important;
+    font-size: 13pt;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
   }
 }
