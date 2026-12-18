@@ -47,4 +47,11 @@
   - Built 4 routes: `/` (Home with grid-tinted hero, layered floating card deck showcase, benefits strip, `001`–`004` bento feature grid, and deep navy 3-step showcase), `/studio` (Card Studio supporting `?sample=...` preloads via `components/StudioClient.tsx`), `/samples` (Nigerian sample notes, offline card deck preview, prompt-injection test guide), and `/about` (safeguards, comparison, OER link, hackathon context).
   - Lowered `PRIMARY_MODEL` timeout in `lib/gemini.ts` from `8000ms` to `4000ms` for faster fallback to `gemini-3.5-flash-lite`, and updated `app/sitemap.ts` with all 4 routes.
 - **Verification:** `npm run typecheck`, `npm run lint`, `npm test` (7/7), and `npm run build` all exited 0 (`/`, `/studio`, `/samples`, `/about`, `/api/cards`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`). Secret scan across repo/history pending commit.
-- **Status:** Stopped at Checkpoint 4 for Jumah's copy and UI review before Vercel deployment.
+## Checkpoint 4 Prep — Editorial Finex-Style Refinement
+- **Human feedback:** Asked to adjust the UI to match the exact editorial Finex reference aesthetic (avoiding an "AI-coded" look) while keeping VisualLearn's colours, fonts, and multipage structure.
+- **Action:**
+  - Updated `app/globals.css`, `components/SiteHeader`, and `components/SiteFooter` to use a crisp `#FFFFFF` light canvas (and `#0A1530` dark mode), `1px` hairline borders, subtle watermark headings (`FEATURES`, `ABOUT`, `STUDIO`, `SAMPLES`), and restrained shadows.
+  - Rebuilt `/` (`app/page.tsx`, `app/home.module.css`) with Swiss vertical hairline grid hero, staggered 4-card hero fan, 1px horizontal strip, exact `2 + 1 + 3` pastel bento grid, centered `ABOUT` + orange ribbon showcase + 3 metrics, and bottom 3-card row with dashed checklist.
+  - Aligned `/studio`, `/samples`, `/about`, and `CardGrid` to the same hairline editorial style.
+- **Verification:** `npm run typecheck`, `npm run lint`, `npm test` (7/7), and `npm run build` all exited 0.
+- **Status:** Stopped at Checkpoint 4 for Jumah's visual & copy approval at `http://localhost:3000` before deploying to Vercel.

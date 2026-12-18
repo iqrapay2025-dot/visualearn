@@ -2,62 +2,60 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background-color: rgba(255, 251, 234, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1.5px solid var(--border-subtle);
+  background-color: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .inner {
-  max-width: 1120px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 12px 20px;
+  height: 74px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   color: var(--text-primary);
   background-image: none;
 }
 
 .logo {
-  width: 48px;
-  height: 16px;
+  width: 42px;
+  height: 14px;
   color: var(--orange-500);
 }
 
 .wordmark {
-  font-size: 23px;
+  font-size: 20px;
 }
 
 .navPill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   padding: 4px;
   border-radius: 999px;
   background-color: var(--bg-surface);
-  border: 1.5px solid var(--border-subtle);
-  box-shadow: 0 2px 8px rgba(20, 39, 78, 0.04);
+  border: 1px solid var(--border-subtle);
 }
 
 .navLink {
-  padding: 7px 15px;
+  padding: 6px 16px;
   border-radius: 999px;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text-secondary);
   background-image: none;
   transition:
     background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
+    color var(--dur-fast) var(--ease-out);
 }
 
 .navLinkActive {
@@ -67,62 +65,71 @@
 
 @media (hover: hover) {
   .navLink:not(.navLinkActive):hover {
-    background-color: var(--navy-50);
-    color: var(--navy-700);
+    color: var(--text-primary);
+    background-color: var(--bg-surface-muted);
   }
 }
 
 .ctaGroup {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
 }
 
-.secondaryPill,
-.primaryPill {
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 700;
+.textLink {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ctaWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   background-image: none;
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
-}
-
-.secondaryPill {
-  background-color: var(--yellow-500);
-  color: var(--navy-700);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .primaryPill {
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
   background-color: var(--orange-500);
   color: var(--navy-700);
-  box-shadow: 0 4px 12px rgba(236, 102, 75, 0.22);
+}
+
+.arrowCircle {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  background-color: var(--orange-500);
+  color: var(--navy-700);
 }
 
 @media (hover: hover) {
-  .secondaryPill:hover {
-    transform: translateY(-2px);
-    background-color: var(--yellow-300);
+  .ctaWrap:hover {
+    transform: translateY(-1px);
   }
 
-  .primaryPill:hover {
-    transform: translateY(-2px);
+  .ctaWrap:hover .primaryPill,
+  .ctaWrap:hover .arrowCircle {
     background-color: var(--orange-300);
-    box-shadow: 0 6px 14px rgba(236, 102, 75, 0.28);
   }
 }
 
-.secondaryPill:active,
-.primaryPill:active {
-  transform: translateY(0) scale(0.98);
+.ctaWrap:active {
+  transform: scale(0.98);
 }
 
 @media (prefers-color-scheme: dark) {
   .header {
-    background-color: rgba(10, 21, 48, 0.92);
+    background-color: rgba(10, 21, 48, 0.9);
   }
 
   .navLinkActive {
@@ -131,25 +138,23 @@
   }
 }
 
-@media (max-width: 820px) {
+@media (max-width: 860px) {
   .inner {
-    justify-content: center;
-  }
-
-  .brand {
-    margin-right: auto;
+    height: auto;
+    padding: 12px 20px;
+    flex-wrap: wrap;
   }
 
   .navPill {
     order: 3;
     width: 100%;
     justify-content: center;
-    overflow-x: auto;
   }
 }
 
 @media (max-width: 520px) {
-  .secondaryPill {
+  .textLink,
+  .arrowCircle {
     display: none;
   }
 }

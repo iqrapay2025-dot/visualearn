@@ -19,7 +19,9 @@ export default function SamplesPage() {
 
       <main id="main-content" className={styles.main}>
         <section className={styles.headerBlock} aria-labelledby="samples-h1">
-          <span className={styles.badge}>CLASSROOM SAMPLES</span>
+          <span className={styles.watermark} aria-hidden="true">
+            SAMPLES
+          </span>
           <h1 id="samples-h1" className={styles.h1}>
             Ready-to-test Nigerian lesson notes
           </h1>

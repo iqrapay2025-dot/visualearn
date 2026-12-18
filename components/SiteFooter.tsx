@@ -14,16 +14,16 @@ export function SiteFooter() {
               <Wordmark className={styles.wordmark} />
             </Link>
             <p className={styles.tagline}>
-              Turn lesson notes into picture cards for Nigerian classrooms. Project or print on
-              A4—no pupil phones needed.
+              Turn teacher lesson notes into simple classroom picture cards—project on one
+              screen or print on A4.
             </p>
           </div>
 
           <nav className={styles.linksCol} aria-label="Footer navigation">
             <Link href="/">Home</Link>
-            <Link href="/studio">Card Studio</Link>
-            <Link href="/samples">Sample Lessons</Link>
-            <Link href="/about">About &amp; Safety</Link>
+            <Link href="/studio">Studio</Link>
+            <Link href="/samples">Samples</Link>
+            <Link href="/about">About</Link>
           </nav>
         </div>
 

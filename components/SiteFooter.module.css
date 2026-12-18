@@ -1,17 +1,17 @@
 .footer {
-  background-color: var(--navy-700);
+  background-color: var(--navy-900);
   color: var(--navy-100);
   margin-top: auto;
-  border-top: 4px solid var(--yellow-500);
+  border-top: 1px solid rgba(196, 203, 220, 0.14);
 }
 
 .inner {
-  max-width: 1120px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 36px 20px 24px;
+  padding: 40px 24px 28px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
 }
 
 .topRow {
@@ -23,7 +23,7 @@
 }
 
 .brandCol {
-  max-width: 46ch;
+  max-width: 44ch;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -32,43 +32,43 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   color: #FFFFFF;
   background-image: none;
   width: fit-content;
 }
 
 .logo {
-  width: 48px;
-  height: 16px;
+  width: 42px;
+  height: 14px;
 }
 
 .wordmark {
-  font-size: 24px;
+  font-size: 20px;
 }
 
 .tagline {
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.55;
   color: var(--navy-100);
 }
 
 .linksCol {
   display: flex;
-  gap: 20px;
+  gap: 22px;
   flex-wrap: wrap;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: #FFFFFF;
 }
 
 .bottomRow {
   padding-top: 18px;
-  border-top: 1px solid var(--navy-500);
+  border-top: 1px solid rgba(196, 203, 220, 0.14);
   display: flex;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--navy-100);
 }

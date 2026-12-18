@@ -18,7 +18,9 @@ export default function AboutPage() {
 
       <main id="main-content" className={styles.main}>
         <section className={styles.heroBlock} aria-labelledby="about-h1">
-          <span className={styles.badge}>ABOUT &amp; SAFETY</span>
+          <span className={styles.watermark} aria-hidden="true">
+            ABOUT
+          </span>
           <h1 id="about-h1" className={styles.h1}>
             Why we built VisualLearn for Nigerian classrooms
           </h1>

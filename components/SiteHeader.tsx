@@ -42,11 +42,14 @@ export function SiteHeader() {
         </nav>
 
         <div className={styles.ctaGroup}>
-          <Link href="/studio?sample=offline" className={styles.secondaryPill}>
+          <Link href="/studio?sample=offline" className={styles.textLink}>
             Offline sample
           </Link>
-          <Link href="/studio" className={styles.primaryPill}>
-            Make cards
+          <Link href="/studio" className={styles.ctaWrap}>
+            <span className={styles.primaryPill}>Make cards</span>
+            <span className={styles.arrowCircle} aria-hidden="true">
+              ↗
+            </span>
           </Link>
         </div>
       </div>

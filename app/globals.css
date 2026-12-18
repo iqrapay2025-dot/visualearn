@@ -21,15 +21,16 @@
   --navy-700: #14274E;
   --navy-900: #0A1530;
 
-  /* Semantic theme tokens — light default */
-  --bg-page: #FFFBEA;
+  /* Editorial light surfaces & hairline borders */
+  --bg-page: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-surface-muted: #FFFAEC;
+  --bg-surface-muted: #F7F7FA;
   --text-primary: #14274E;
-  --text-secondary: #3D5588;
-  --border-subtle: #C4CBDC;
-  --border-strong: #7283A6;
+  --text-secondary: #53648A;
+  --border-subtle: rgba(20, 39, 78, 0.10);
+  --border-strong: rgba(20, 39, 78, 0.22);
   --focus-ring: #B8432B;
+  --watermark-color: rgba(20, 39, 78, 0.045);
 
   /* Status tokens */
   --approved-bg: #E6F4EA;
@@ -53,13 +54,14 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg-page: var(--navy-900);
-    --bg-surface: var(--navy-700);
-    --bg-surface-muted: #102042;
+    --bg-surface: #101D3D;
+    --bg-surface-muted: #14274E;
     --text-primary: #FFFFFF;
     --text-secondary: var(--navy-100);
-    --border-subtle: var(--navy-500);
-    --border-strong: var(--navy-300);
+    --border-subtle: rgba(196, 203, 220, 0.16);
+    --border-strong: rgba(196, 203, 220, 0.32);
     --focus-ring: var(--yellow-500);
+    --watermark-color: rgba(255, 255, 255, 0.04);
 
     --approved-bg: #123D24;
     --approved-text: #C7F5D4;
@@ -97,8 +99,8 @@ body {
   background-color: var(--bg-page);
   color: var(--text-primary);
   font-family: var(--font-nunito), system-ui, sans-serif;
-  font-size: 18px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -108,7 +110,8 @@ h1,
 h2,
 h3 {
   font-family: var(--font-lexend), system-ui, sans-serif;
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
 }
 
 button,
@@ -125,13 +128,13 @@ a {
   background-image: linear-gradient(currentColor, currentColor);
   background-position: 0 100%;
   background-repeat: no-repeat;
-  background-size: 0% 2px;
+  background-size: 0% 1.5px;
   transition: background-size var(--dur-base) var(--ease-out);
 }
 
 @media (hover: hover) {
   a:hover {
-    background-size: 100% 2px;
+    background-size: 100% 1.5px;
   }
 }
 
@@ -141,7 +144,7 @@ select:focus-visible,
 textarea:focus-visible,
 input:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid var(--focus-ring);
+  outline: 2.5px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -185,7 +188,6 @@ input:focus-visible,
   }
 }
 
-/* Reduced motion fallback (Section 17) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -202,7 +204,6 @@ input:focus-visible,
   }
 }
 
-/* Print view: A4, 4 cards per page, zero UI chrome, zero motion (Section 6 & 17) */
 @page {
   size: A4 portrait;
   margin: 12mm;

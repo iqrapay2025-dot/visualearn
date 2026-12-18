@@ -267,7 +267,9 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
     <>
       <main id="main-content" className={`${styles.main} no-print`}>
         <section className={styles.hero} aria-labelledby="studio-heading">
-          <span className={styles.badge}>CARD STUDIO · TEACHER WORKSPACE</span>
+          <span className={styles.watermark} aria-hidden="true">
+            STUDIO
+          </span>
           <h1 id="studio-heading" className={styles.h1}>
             Turn your lesson note into picture cards
           </h1>
