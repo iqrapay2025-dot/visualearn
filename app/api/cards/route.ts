@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { OFFLINE_SAMPLE_CARDS } from "@/lib/constants";
 import {
   GeminiAuthError,
+  GeminiBusyError,
   GeminiRateLimitError,
   generateCardsFromGemini,
 } from "@/lib/gemini";
@@ -81,14 +82,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (err instanceof GeminiRateLimitError) {
+    if (err instanceof GeminiRateLimitError || err instanceof GeminiBusyError) {
       return NextResponse.json({
         cards: OFFLINE_SAMPLE_CARDS,
         modelUsed: "offline-sample",
         droppedCount: 0,
         fallbackOffline: true,
         warning:
-          "Gemini is busy right now (rate limit reached). Showing the offline Road Safety sample instead—please try your note again in a moment.",
+          "Gemini is busy right now. Showing the offline Road Safety sample instead—please try your note again in a moment.",
       });
     }
 

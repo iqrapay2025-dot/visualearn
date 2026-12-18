@@ -35,6 +35,13 @@ export class GeminiRateLimitError extends Error {
   }
 }
 
+export class GeminiBusyError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "GeminiBusyError";
+  }
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -44,33 +51,41 @@ async function callGenerateContent(
   model: string,
   subject: string,
   level: string,
-  note: string
+  note: string,
+  timeoutMs: number
 ): Promise<unknown> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey,
-    },
-    body: JSON.stringify({
-      systemInstruction: {
-        parts: [{ text: buildCardsSystemPrompt(level) }],
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
       },
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: buildCardsUserPrompt(subject, level, note) }],
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: buildCardsSystemPrompt(level) }],
         },
-      ],
-      generationConfig: {
-        temperature: 0.2,
-        responseMimeType: "application/json",
-        responseSchema: CARD_RESPONSE_SCHEMA,
-      },
-    }),
-  });
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: buildCardsUserPrompt(subject, level, note) }],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: "application/json",
+          responseSchema: CARD_RESPONSE_SCHEMA,
+        },
+      }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Network timeout";
+    throw new GeminiBusyError(`${model} timed out or failed to connect: ${msg}`);
+  }
 
   if (res.status === 400 || res.status === 401 || res.status === 403) {
     const errText = await res.text().catch(() => "");
@@ -81,6 +96,10 @@ async function callGenerateContent(
 
   if (res.status === 429) {
     throw new GeminiRateLimitError(`Gemini rate limit reached on ${model} (HTTP 429).`);
+  }
+
+  if (res.status === 503 || res.status === 502 || res.status === 504) {
+    throw new GeminiBusyError(`Gemini ${model} is temporarily busy (HTTP ${res.status}).`);
   }
 
   if (!res.ok) {
@@ -106,7 +125,7 @@ async function callGenerateContent(
 
 /**
  * Generates raw card JSON from Gemini using the primary Flash model with
- * 429 exponential backoff (1s, 2s, 4s) and fallback to Flash Lite.
+ * 429 exponential backoff (1s, 2s, 4s), 8s timeout, and fallback to Flash Lite.
  */
 export async function generateCardsFromGemini(
   subject: string,
@@ -129,7 +148,8 @@ export async function generateCardsFromGemini(
         PRIMARY_MODEL,
         subject,
         level,
-        note
+        note,
+        8000
       );
       return { rawCards, modelUsed: PRIMARY_MODEL };
     } catch (err) {
@@ -144,13 +164,30 @@ export async function generateCardsFromGemini(
     }
   }
 
-  // Fallback model after primary retries or non-auth failure
-  const rawCards = await callGenerateContent(
-    apiKey,
-    FALLBACK_MODEL,
-    subject,
-    level,
-    note
-  );
-  return { rawCards, modelUsed: FALLBACK_MODEL };
+  // Fallback model (fast Flash Lite) with one brief retry on transient 429/503
+  try {
+    const rawCards = await callGenerateContent(
+      apiKey,
+      FALLBACK_MODEL,
+      subject,
+      level,
+      note,
+      12000
+    );
+    return { rawCards, modelUsed: FALLBACK_MODEL };
+  } catch (err) {
+    if (err instanceof GeminiRateLimitError || err instanceof GeminiBusyError) {
+      await sleep(1000);
+      const rawCards = await callGenerateContent(
+        apiKey,
+        FALLBACK_MODEL,
+        subject,
+        level,
+        note,
+        12000
+      );
+      return { rawCards, modelUsed: FALLBACK_MODEL };
+    }
+    throw err;
+  }
 }
