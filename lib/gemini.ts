@@ -121,7 +121,6 @@ export async function generateCardsFromGemini(
   }
 
   const backoffDelays = [1000, 2000, 4000];
-  let lastError: unknown;
 
   for (let attempt = 0; attempt <= backoffDelays.length; attempt++) {
     try {
@@ -137,7 +136,6 @@ export async function generateCardsFromGemini(
       if (err instanceof GeminiAuthError) {
         throw err;
       }
-      lastError = err;
       if (err instanceof GeminiRateLimitError && attempt < backoffDelays.length) {
         await sleep(backoffDelays[attempt]);
         continue;

@@ -1,0 +1,137 @@
+"use client";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import type { LessonCard } from "@/lib/validate";
+import styles from "./PresentMode.module.css";
+
+interface PresentModeProps {
+  cards: LessonCard[];
+  subject: string;
+  level: string;
+  onClose: () => void;
+}
+
+export function PresentMode({ cards, subject, level, onClose }: PresentModeProps) {
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<"next" | "prev">("next");
+  const touchStartX = useRef<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  const goNext = useCallback(() => {
+    setDirection("next");
+    setIndex((prev) => (prev + 1 < cards.length ? prev + 1 : prev));
+  }, [cards.length]);
+
+  const goPrev = useCallback(() => {
+    setDirection("prev");
+    setIndex((prev) => (prev - 1 >= 0 ? prev - 1 : prev));
+  }, []);
+
+  useEffect(() => {
+    dialogRef.current?.focus();
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        goNext();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goPrev();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [goNext, goPrev, onClose]);
+
+  const card = cards[index];
+  if (!card) return null;
+
+  return (
+    <div
+      ref={dialogRef}
+      className={styles.overlay}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Present lesson cards"
+      tabIndex={-1}
+      onTouchStart={(e) => {
+        touchStartX.current = e.changedTouches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        if (touchStartX.current === null) return;
+        const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+        const diff = endX - touchStartX.current;
+        if (diff < -45) goNext();
+        if (diff > 45) goPrev();
+        touchStartX.current = null;
+      }}
+    >
+      <div className={styles.topBar}>
+        <div className={styles.meta}>
+          <span className={styles.subject}>{subject}</span>
+          <span className={styles.level}>{level}</span>
+        </div>
+        <div className={styles.topRight}>
+          <span className={styles.counter}>
+            Card {index + 1} of {cards.length}
+          </span>
+          <button type="button" onClick={onClose} className={styles.closeBtn}>
+            Exit
+          </button>
+        </div>
+      </div>
+
+      <div className={styles.stage}>
+        <div
+          key={`${card.id}-${index}`}
+          className={`${styles.slideCard} ${
+            direction === "next" ? styles.slideNext : styles.slidePrev
+          }`}
+        >
+          <div className={styles.slideHeader}>
+            <span className={styles.slideBadge}>{card.type.toUpperCase()}</span>
+            {!card.approved && (
+              <span className={styles.unapprovedWarn}>Check before use</span>
+            )}
+          </div>
+          <div className={styles.slideEmoji} aria-hidden="true">
+            {card.emoji}
+          </div>
+          <h2 className={styles.slideTitle}>{card.title}</h2>
+          <p className={styles.slideText}>{card.text}</p>
+        </div>
+      </div>
+
+      <div className={styles.controls}>
+        <button
+          type="button"
+          onClick={goPrev}
+          disabled={index === 0}
+          className={styles.navBtn}
+        >
+          ← Previous
+        </button>
+        <div className={styles.dots} aria-hidden="true">
+          {cards.map((c, i) => (
+            <span
+              key={c.id}
+              className={`${styles.dot} ${i === index ? styles.dotActive : ""}`}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={goNext}
+          disabled={index === cards.length - 1}
+          className={styles.navBtn}
+        >
+          Next →
+        </button>
+      </div>
+    </div>
+  );
+}

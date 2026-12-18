@@ -1,0 +1,231 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: var(--navy-900);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px clamp(16px, 4vw, 48px);
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.subject {
+  font-family: var(--font-lexend), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--yellow-500);
+}
+
+.level {
+  font-size: 15px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--navy-700);
+  color: var(--navy-100);
+}
+
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.counter {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--navy-100);
+}
+
+.closeBtn {
+  background-color: var(--orange-500);
+  color: var(--navy-700);
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+  overflow: hidden;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.slideCard {
+  width: 100%;
+  max-width: 920px;
+  background-color: #FFFFFF;
+  color: var(--navy-700);
+  border-radius: 24px;
+  padding: clamp(24px, 5vw, 56px);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.slideNext {
+  animation: slideInRight var(--dur-slow) var(--ease-out) both;
+}
+
+.slidePrev {
+  animation: slideInLeft var(--dur-slow) var(--ease-out) both;
+}
+
+.slideHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slideBadge {
+  background-color: var(--navy-700);
+  color: #FFFFFF;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.unapprovedWarn {
+  background-color: var(--yellow-100);
+  color: var(--navy-700);
+  border: 2px solid var(--yellow-500);
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.slideEmoji {
+  font-size: clamp(64px, 10vw, 112px);
+  line-height: 1.05;
+}
+
+.slideTitle {
+  font-size: clamp(32px, 5vw, 60px);
+  font-weight: 700;
+  color: var(--navy-700);
+}
+
+.slideText {
+  font-size: clamp(28px, 4vw, 46px);
+  line-height: 1.35;
+  color: var(--navy-700);
+  max-width: 28ch;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.navBtn {
+  background-color: var(--yellow-500);
+  color: var(--navy-700);
+  border: none;
+  border-radius: 12px;
+  padding: 12px 22px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.navBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background-color: var(--navy-500);
+}
+
+.dotActive {
+  background-color: var(--yellow-500);
+  width: 24px;
+}
+
+@media (hover: hover) {
+  .closeBtn:hover {
+    transform: translateY(-2px);
+    background-color: var(--orange-300);
+  }
+
+  .navBtn:not(:disabled):hover {
+    transform: translateY(-2px);
+    background-color: var(--yellow-300);
+  }
+}
+
+.closeBtn:active,
+.navBtn:not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes slideInRight {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slideInLeft {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}

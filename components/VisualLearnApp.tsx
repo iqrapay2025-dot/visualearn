@@ -1,0 +1,503 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Logo, Wordmark } from "@/components/Logo";
+import { CardGrid } from "@/components/CardGrid";
+import { PresentMode } from "@/components/PresentMode";
+import {
+  LEVELS,
+  OFFLINE_SAMPLE_CARDS,
+  SAMPLE_NOTES,
+  SUBJECTS,
+  type LevelOption,
+  type SubjectOption,
+} from "@/lib/constants";
+import type { LessonCard } from "@/lib/validate";
+import styles from "./VisualLearnApp.module.css";
+
+const STORAGE_KEY = "visuallearn:last-session:v1";
+
+interface ToastMessage {
+  id: number;
+  kind: "info" | "error";
+  text: string;
+}
+
+export function VisualLearnApp() {
+  const [level, setLevel] = useState<LevelOption>("Primary 4-6");
+  const [subject, setSubject] = useState<SubjectOption>("Civic Education");
+  const [note, setNote] = useState("");
+  const [cards, setCards] = useState<LessonCard[]>([]);
+  const [generationKey, setGenerationKey] = useState(0);
+  const [modelUsed, setModelUsed] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [isPresenting, setIsPresenting] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Restore last cards safely from localStorage after mount (avoids SSR hydration mismatch)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+        const parsed = JSON.parse(saved) as {
+          level?: LevelOption;
+          subject?: SubjectOption;
+          note?: string;
+          cards?: LessonCard[];
+        };
+        if (parsed.level && LEVELS.includes(parsed.level)) setLevel(parsed.level);
+        if (parsed.subject && SUBJECTS.includes(parsed.subject)) setSubject(parsed.subject);
+        if (typeof parsed.note === "string") setNote(parsed.note);
+        if (Array.isArray(parsed.cards) && parsed.cards.length > 0) {
+          setCards(parsed.cards);
+        }
+      } catch {
+        // Ignore storage errors (private browsing or quota)
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Save changes safely to localStorage
+  useEffect(() => {
+    try {
+      if (cards.length > 0 || note.trim().length > 0) {
+        window.localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ level, subject, note, cards })
+        );
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [level, subject, note, cards]);
+
+  // Auto-dismiss info toasts after 4s (errors stay until dismissed)
+  useEffect(() => {
+    if (!toast || toast.kind === "error") return;
+    const timer = window.setTimeout(() => setToast(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const approvedCount = useMemo(
+    () => cards.filter((c) => c.approved).length,
+    [cards]
+  );
+
+  function showInfoToast(text: string) {
+    setToast({ id: Date.now(), kind: "info", text });
+  }
+
+  function handleLoadOfflineSample() {
+    const sample = SAMPLE_NOTES[0];
+    setLevel(sample.level);
+    setSubject(sample.subject);
+    setNote(sample.note);
+    setCards(OFFLINE_SAMPLE_CARDS.map((c) => ({ ...c, approved: false })));
+    setModelUsed("offline-sample");
+    setGenerationKey((k) => k + 1);
+    setErrorMsg(null);
+    showInfoToast("Loaded offline Road Safety sample. Review and approve cards before presenting.");
+  }
+
+  function handleFillSampleNote(sampleId: string) {
+    const found = SAMPLE_NOTES.find((s) => s.id === sampleId);
+    if (!found) return;
+    setLevel(found.level);
+    setSubject(found.subject);
+    setNote(found.note);
+    setErrorMsg(null);
+  }
+
+  async function handleTxtUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = "";
+
+    const isTxt =
+      file.type === "text/plain" || file.name.toLowerCase().endsWith(".txt");
+    if (!isTxt) {
+      setErrorMsg("Please choose a plain text (.txt) file.");
+      return;
+    }
+
+    if (file.size === 0) {
+      setErrorMsg("That .txt file is empty. Please add lesson text or paste your note.");
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setErrorMsg("Text file is too large (max 2 MB). Please shorten it.");
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      if (text.trim().length < 15) {
+        setErrorMsg("The uploaded file has very little text. Please add more lesson detail.");
+        return;
+      }
+      setNote(text.trim());
+      setErrorMsg(null);
+      showInfoToast(`Loaded "${file.name}". Tap "Make cards" to generate cards.`);
+    } catch {
+      setErrorMsg("Could not read that file. Please copy and paste the text instead.");
+    }
+  }
+
+  async function handleMakeCards(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    if (note.trim().length < 15) {
+      setErrorMsg("Please paste or upload at least one short paragraph of your lesson note.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/cards", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subject, level, note }),
+      });
+
+      const data = (await res.json()) as {
+        cards?: LessonCard[];
+        modelUsed?: string;
+        droppedCount?: number;
+        fallbackOffline?: boolean;
+        warning?: string;
+        error?: string;
+      };
+
+      if (!res.ok || !data.cards) {
+        setErrorMsg(
+          data.error || "Could not make cards right now. Please check your note and try again."
+        );
+        return;
+      }
+
+      setCards(data.cards);
+      setModelUsed(data.modelUsed || null);
+      setGenerationKey((k) => k + 1);
+
+      if (data.fallbackOffline && data.warning) {
+        setErrorMsg(data.warning);
+      } else if (data.droppedCount && data.droppedCount > 0) {
+        showInfoToast(
+          `Made ${data.cards.length} cards (${data.droppedCount} ungrounded point removed). Review and approve.`
+        );
+      } else {
+        showInfoToast(`Made ${data.cards.length} cards from your note. Check and approve each card.`);
+      }
+    } catch {
+      setErrorMsg(
+        "No network connection or server error. Try \"Load sample\" to test offline, or check your connection and try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleUpdateCard(id: string, patch: Partial<LessonCard>) {
+    setCards((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, ...patch } : c))
+    );
+    showInfoToast("Card updated.");
+  }
+
+  function handleToggleApprove(id: string) {
+    setCards((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, approved: !c.approved } : c))
+    );
+  }
+
+  function handleApproveAll() {
+    setCards((prev) => prev.map((c) => ({ ...c, approved: true })));
+    showInfoToast("All cards marked as Approved.");
+  }
+
+  const printPages = useMemo(() => {
+    const pages: LessonCard[][] = [];
+    for (let i = 0; i < cards.length; i += 4) {
+      pages.push(cards.slice(i, i + 4));
+    }
+    return pages;
+  }, [cards]);
+
+  return (
+    <>
+      <div className={`${styles.shell} no-print`}>
+        <header className={styles.header}>
+          <div className={styles.headerInner}>
+            <a href="#main-content" className={`${styles.brand} vl-brand-link`}>
+              <Logo className={styles.brandLogo} decorative />
+              <Wordmark className={styles.brandWordmark} />
+            </a>
+            <span className={styles.headerTag}>Nigerian Classroom Cards</span>
+          </div>
+        </header>
+
+        <main id="main-content" className={styles.main}>
+          <section className={styles.hero} aria-labelledby="hero-heading">
+            <h1 id="hero-heading" className={styles.h1}>
+              Turn lesson notes into picture cards
+            </h1>
+            <p className={styles.subtitle}>
+              Paste your lesson note below to get simple, source-checked cards you can project
+              or print on A4—no pupil phones needed.
+            </p>
+          </section>
+
+          <section className={styles.workspace} aria-label="Lesson note input">
+            <form onSubmit={handleMakeCards} className={styles.form}>
+              <div className={styles.selectors}>
+                <label className={styles.field}>
+                  <span className={styles.labelText}>Class level</span>
+                  <select
+                    value={level}
+                    onChange={(e) => setLevel(e.target.value as LevelOption)}
+                    className={styles.select}
+                  >
+                    {LEVELS.map((lvl) => (
+                      <option key={lvl} value={lvl}>
+                        {lvl}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className={styles.field}>
+                  <span className={styles.labelText}>Subject</span>
+                  <select
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value as SubjectOption)}
+                    className={styles.select}
+                  >
+                    {SUBJECTS.map((subj) => (
+                      <option key={subj} value={subj}>
+                        {subj}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className={styles.sampleBar}>
+                <span className={styles.sampleBarLabel}>Try a sample note:</span>
+                <div className={styles.sampleChips}>
+                  {SAMPLE_NOTES.map((sample) => (
+                    <button
+                      key={sample.id}
+                      type="button"
+                      onClick={() => handleFillSampleNote(sample.id)}
+                      className={styles.sampleChip}
+                    >
+                      {sample.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className={styles.field}>
+                <span className={styles.labelText}>Teacher&apos;s lesson note</span>
+                <textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  rows={5}
+                  placeholder="Paste your lesson note here (for example: Plants need water, sunlight and air to grow. Roots take in water. Leaves make food using sunlight.)"
+                  className={styles.textarea}
+                />
+              </label>
+
+              <div className={styles.noteMetaRow}>
+                <p className={styles.privacyHint}>
+                  Only facts in your note are used. Please use sample or non-sensitive material (no
+                  pupil personal data).
+                </p>
+                <span className={styles.charCount}>{note.length} chars</span>
+              </div>
+
+              {errorMsg && (
+                <div className={styles.errorBanner} role="alert">
+                  <p>{errorMsg}</p>
+                  <button
+                    type="button"
+                    onClick={() => setErrorMsg(null)}
+                    className={styles.dismissBtn}
+                    aria-label="Dismiss error"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
+
+              <div className={styles.actionRow}>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className={styles.primaryBtn}
+                >
+                  {loading ? "Making cards..." : "Make cards"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleLoadOfflineSample}
+                  className={styles.secondaryBtn}
+                >
+                  Load sample
+                </button>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".txt,text/plain"
+                  onChange={handleTxtUpload}
+                  className={styles.hiddenFile}
+                  aria-label="Upload a .txt lesson note"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className={styles.outlineBtn}
+                >
+                  Upload .txt
+                </button>
+              </div>
+            </form>
+          </section>
+
+          {cards.length > 0 && (
+            <section className={styles.results} aria-labelledby="cards-heading">
+              <div className={styles.resultsBar}>
+                <div>
+                  <h2 id="cards-heading" className={styles.h2}>
+                    Lesson cards ({cards.length})
+                  </h2>
+                  <p className={styles.reviewStatus}>
+                    Teacher check: <strong>{approvedCount} of {cards.length} approved</strong>
+                    {modelUsed ? ` · Source: ${modelUsed}` : ""}
+                  </p>
+                </div>
+
+                <div className={styles.resultsActions}>
+                  {approvedCount < cards.length && (
+                    <button
+                      type="button"
+                      onClick={handleApproveAll}
+                      className={styles.outlineBtn}
+                    >
+                      Approve all
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setIsPresenting(true)}
+                    className={styles.secondaryBtn}
+                  >
+                    Present
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className={styles.navyBtn}
+                  >
+                    Print cards
+                  </button>
+                </div>
+              </div>
+
+              <CardGrid
+                cards={cards}
+                generationKey={generationKey}
+                onUpdateCard={handleUpdateCard}
+                onToggleApprove={handleToggleApprove}
+              />
+            </section>
+          )}
+        </main>
+
+        <footer className={styles.footer}>
+          <div className={styles.footerInner}>
+            <p>Cards are drafts made by AI from your note.</p>
+            <p>Built at the Kwara AI Summit 2.0 AI Hackathon</p>
+          </div>
+        </footer>
+      </div>
+
+      {/* Toast notification */}
+      {toast && (
+        <div
+          className={`${styles.toast} no-print`}
+          role="status"
+          aria-live="polite"
+        >
+          <span>{toast.text}</span>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            className={styles.toastClose}
+            aria-label="Close message"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* Full-screen Present Mode */}
+      {isPresenting && cards.length > 0 && (
+        <PresentMode
+          cards={cards}
+          subject={subject}
+          level={level}
+          onClose={() => setIsPresenting(false)}
+        />
+      )}
+
+      {/* Print-only A4 Layout: 4 cards per page, zero UI chrome */}
+      {cards.length > 0 && (
+        <div className={`${styles.printSheet} print-only`} aria-hidden="true">
+          {printPages.map((pageCards, pageIdx) => (
+            <div key={pageIdx} className={styles.printPage}>
+              <div className={styles.printHeader}>
+                <span>
+                  <strong>VisualLearn</strong> · {subject} ({level})
+                </span>
+                <span>
+                  Page {pageIdx + 1} of {printPages.length}
+                </span>
+              </div>
+              <div className={styles.printGrid}>
+                {pageCards.map((card) => (
+                  <div key={card.id} className={styles.printCard}>
+                    <div className={styles.printCardTop}>
+                      <span className={styles.printType}>{card.type.toUpperCase()}</span>
+                      <span className={styles.printStatus}>
+                        {card.approved ? "Approved" : "Check before use"}
+                      </span>
+                    </div>
+                    <div className={styles.printEmoji}>{card.emoji}</div>
+                    <div className={styles.printTitle}>{card.title}</div>
+                    <div className={styles.printText}>{card.text}</div>
+                    <div className={styles.printQuote}>
+                      From note: &ldquo;{card.source_quote}&rdquo;
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className={styles.printFooter}>
+                Draft made by AI from your material. Teacher to check.
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
