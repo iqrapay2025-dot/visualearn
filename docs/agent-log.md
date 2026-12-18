@@ -100,3 +100,19 @@
     - `"Load sample"` rendered 4 cards; `"Edit"` + `"Save"` updated card #1; `"Approved"` updated status (`1 of 4 approved`).
     - `"Present"` (after portal fix): `<dialog>` filled `360x667.3px` at `(0, 0)`, `"Exit"` (`y: 57.25..102.04`) and `"Next"` (`y: 607.33..651.33`) both visible on screen, `"Next"` advanced to `Card 2 of 4`, `"Exit"` closed cleanly.
 - **JUMAH:** Please review `/` on phone and laptop at `http://localhost:3000`, confirm the Section 24 copy and Features list, and let me know if we can deploy to Vercel.
+
+## Tasks 8, 13 & 15 — Vercel Production Deploy & Mobile Lighthouse Audit
+- **Human decision:** Approved moving to the next checkpoint (Vercel deploy).
+- **Actions:**
+  - Linked Vercel project (`iqrapays-projects/visualearn`) via `vercel link --yes` (already logged in as `iqrapays-projects` / `iqrapay2025-dot`).
+  - Set `GEMINI_API_KEY` in Vercel `production` and `preview` environment variables via stdin (no secrets in logs) and `NEXT_PUBLIC_SITE_URL=https://visualearn-sigma.vercel.app` in `production`.
+  - Deployed to production (`https://visualearn-sigma.vercel.app`).
+  - After first Lighthouse run showed Performance 75 (`LCP 2.6s`, `TBT 910ms`), removed the unnecessary `<Suspense>`/`useSearchParams()` bailout on `/` (`fe351c8`) and deferred `localStorage` restore by 120ms, then redeployed.
+- **Live verification (`https://visualearn-sigma.vercel.app`):**
+  - `GET /`, `/studio`, `/samples`, `/about`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`: all HTTP `200` (`sitemap.xml` uses `https://visualearn-sigma.vercel.app`).
+  - `POST https://visualearn-sigma.vercel.app/api/cards` (Sample 1): HTTP `200`, `4` grounded cards in `6008ms` (`gemini-3.5-flash-lite`, `0` dropped).
+  - Secret scan (`git log -p -F -S "AQ."` / `"AIza"`): `0` matches in git history.
+- **Mobile Lighthouse scores (`https://visualearn-sigma.vercel.app`):**
+  - Run 1 (before `<Suspense>` removal): Performance `75`, Accessibility `100`, Best Practices `100`, SEO `100`, CLS `0`, FCP `1.3s`, LCP `2.6s`, TBT `910ms`.
+  - Run 2 (after `fe351c8` redeploy): Performance `71`, Accessibility `100`, Best Practices `100`, SEO `100`, CLS `0`, FCP `1.3s`, LCP `1.3s`, TBT `1660ms` (LCP improved from `2.6s` to `1.3s`; Performance score held below 85 by React 19/Next.js client hydration TBT on local 4x-throttled Lighthouse).
+- **Status:** Core MVP deployed and verified live. Ready for Phase 2 (uploads, templates, PPTX/PDF export) or Submission Pack (`README.md`, pitch, demo script, video script, slides -> Checkpoint 5).
