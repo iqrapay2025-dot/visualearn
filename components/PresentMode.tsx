@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { LessonCard } from "@/lib/validate";
 import { ArrowLeftIcon, ArrowRightIcon, CardVisualIcon } from "@/components/Icons";
 import styles from "./PresentMode.module.css";
@@ -49,9 +50,9 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
   }, [goNext, goPrev, onClose]);
 
   const card = cards[index];
-  if (!card) return null;
+  if (!card || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       ref={dialogRef}
       className={styles.overlay}
@@ -140,6 +141,7 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
           <ArrowRightIcon size={18} />
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -10,7 +10,7 @@
 .inner {
   max-width: 1160px;
   margin: 0 auto;
-  height: 74px;
+  height: 64px;
   padding: 0 24px;
   display: flex;
   align-items: center;
@@ -306,10 +306,10 @@
   }
 }
 
-/* Mobile breakpoint: clean 64px top bar + slide-in/out drawer */
+/* Mobile breakpoint: clean 56px top bar + slide-in/out drawer */
 @media (max-width: 820px) {
   .inner {
-    height: 64px;
+    height: 56px;
     padding: 0 16px;
   }
 

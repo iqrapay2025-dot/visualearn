@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "VisualLearn: Lesson notes into picture cards";
+export const alt = "VisualLearn: Turn lesson notes into picture cards.";
 export const size = {
   width: 1200,
   height: 630,
@@ -50,7 +50,7 @@ export default function Image() {
             </div>
           </div>
           <div style={{ fontSize: "38px", color: "#FFEFC4", fontWeight: 500 }}>
-            Lesson notes into picture cards
+            Turn lesson notes into picture cards.
           </div>
         </div>
         <div
@@ -62,8 +62,8 @@ export default function Image() {
             color: "#C4CBDC",
           }}
         >
-          <span>Project or print in seconds — no pupil phones needed</span>
-          <span style={{ color: "#EC664B", fontWeight: 700 }}>Nigeria Classrooms</span>
+          <span>Paste or upload a note. Get cards to project or print.</span>
+          <span style={{ color: "#EC664B", fontWeight: 700 }}>Pupils need no phone</span>
         </div>
       </div>
     ),

@@ -73,26 +73,13 @@ export default function AboutPage() {
         <Reveal delayMs={60}>
           <section className={styles.comparisonBox} aria-labelledby="why-not-chat">
             <h2 id="why-not-chat" className={styles.h2}>
-              How VisualLearn differs from a normal AI chat
+              Why not just use a chatbot?
             </h2>
-            <ul className={styles.list}>
-              <li>
-                <strong>No special prompts needed:</strong> pick your class level, pick your
-                subject, paste your note, and tap <em>Make cards</em>.
-              </li>
-              <li>
-                <strong>Made for the classroom:</strong> every card gives a clear icon, a
-                short title, and one simple sentence suited for Primary 1 to SSS 3.
-              </li>
-              <li>
-                <strong>Big screen &amp; A4 print built in:</strong> show one large card at
-                a time on a screen, or print 4 cards neatly on one A4 sheet.
-              </li>
-              <li>
-                <strong>Ready for weak internet:</strong> tries a faster backup model if the
-                main one is busy, and includes a built-in offline sample.
-              </li>
-            </ul>
+            <p className={styles.lead}>
+              A chatbot can write text. VisualLearn gives teachers finished classroom cards:
+              no prompt writing, the same layout every time, cards that use only your note,
+              and a check from you before pupils see them.
+            </p>
           </section>
         </Reveal>
 

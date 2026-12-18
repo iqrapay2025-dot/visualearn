@@ -31,9 +31,10 @@ interface ToastMessage {
 
 interface VisualLearnAppProps {
   initialSample?: string | null;
+  embedded?: boolean;
 }
 
-export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
+export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnAppProps) {
   const [level, setLevel] = useState<LevelOption>("Primary 4-6");
   const [subject, setSubject] = useState<SubjectOption>("Civic Education");
   const [note, setNote] = useState("");
@@ -287,193 +288,203 @@ export function VisualLearnApp({ initialSample }: VisualLearnAppProps) {
     return pages;
   }, [cards]);
 
-  return (
+  const workspaceContent = (
     <>
-      <main id="main-content" className={`${styles.main} no-print`}>
+      {!embedded && (
         <section className={styles.hero} aria-labelledby="studio-heading">
           <span className={styles.watermark} aria-hidden="true">
             STUDIO
           </span>
           <h1 id="studio-heading" className={styles.h1}>
-            Turn your lesson note into picture cards
+            Turn lesson notes into picture cards.
           </h1>
           <p className={styles.subtitle}>
-            Paste what you plan to teach or upload a <code>.txt</code> file, check each
-            card, then show on one screen or print on A4 paper.
+            Paste or upload a note. Get cards to project or print. Pupils need no phone.
           </p>
         </section>
+      )}
 
-        <section className={styles.workspace} aria-label="Lesson note input">
-          <form onSubmit={handleMakeCards} className={styles.form}>
-            <div className={styles.selectors}>
-              <label className={styles.field}>
-                <span className={styles.labelText}>Class level</span>
-                <select
-                  value={level}
-                  onChange={(e) => setLevel(e.target.value as LevelOption)}
-                  className={styles.select}
-                >
-                  {LEVELS.map((lvl) => (
-                    <option key={lvl} value={lvl}>
-                      {lvl}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className={styles.field}>
-                <span className={styles.labelText}>Subject</span>
-                <select
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value as SubjectOption)}
-                  className={styles.select}
-                >
-                  {SUBJECTS.map((subj) => (
-                    <option key={subj} value={subj}>
-                      {subj}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            <div className={styles.sampleBar}>
-              <span className={styles.sampleBarLabel}>Quick sample note:</span>
-              <div className={styles.sampleChips}>
-                {SAMPLE_NOTES.map((sample) => (
-                  <button
-                    key={sample.id}
-                    type="button"
-                    onClick={() => handleFillSampleNote(sample.id)}
-                    className={styles.sampleChip}
-                  >
-                    {sample.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
+      <section className={styles.workspace} aria-label="Lesson note input">
+        <form onSubmit={handleMakeCards} className={styles.form}>
+          <div className={styles.selectors}>
             <label className={styles.field}>
-              <span className={styles.labelText}>Your lesson note</span>
-              <textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                rows={5}
-                placeholder="Paste your lesson note here (for example: Plants need water, sunlight and air to grow. Roots take in water. Leaves make food using sunlight.)"
-                className={styles.textarea}
-              />
+              <span className={styles.labelText}>Class level</span>
+              <select
+                value={level}
+                onChange={(e) => setLevel(e.target.value as LevelOption)}
+                className={styles.select}
+              >
+                {LEVELS.map((lvl) => (
+                  <option key={lvl} value={lvl}>
+                    {lvl}
+                  </option>
+                ))}
+              </select>
             </label>
 
-            <div className={styles.noteMetaRow}>
-              <p className={styles.privacyHint}>
-                Only facts in your note are used. Please use sample notes only (no student
-                names or private details).
-              </p>
-              <span className={styles.charCount}>{note.length} chars</span>
-            </div>
-
-            {errorMsg && (
-              <div className={styles.errorBanner} role="alert">
-                <p>{errorMsg}</p>
-                <button
-                  type="button"
-                  onClick={() => setErrorMsg(null)}
-                  className={styles.dismissBtn}
-                  aria-label="Dismiss error"
-                >
-                  Dismiss
-                </button>
-              </div>
-            )}
-
-            <div className={styles.actionRow}>
-              <button
-                type="submit"
-                disabled={loading}
-                className={styles.primaryBtn}
+            <label className={styles.field}>
+              <span className={styles.labelText}>Subject</span>
+              <select
+                value={subject}
+                onChange={(e) => setSubject(e.target.value as SubjectOption)}
+                className={styles.select}
               >
-                {loading ? "Making cards..." : "Make cards"}
-              </button>
+                {SUBJECTS.map((subj) => (
+                  <option key={subj} value={subj}>
+                    {subj}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
+          <label className={styles.field}>
+            <span className={styles.labelText}>Lesson note</span>
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={3}
+              placeholder="Paste your lesson note here (for example: Plants need water, sunlight and air to grow. Roots take in water. Leaves make food using sunlight.)"
+              className={styles.textarea}
+            />
+          </label>
+
+          {errorMsg && (
+            <div className={styles.errorBanner} role="alert">
+              <p>{errorMsg}</p>
               <button
                 type="button"
-                onClick={handleLoadOfflineSample}
+                onClick={() => setErrorMsg(null)}
+                className={styles.dismissBtn}
+                aria-label="Dismiss error"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          <div className={styles.actionRow}>
+            <button
+              type="submit"
+              disabled={loading}
+              className={styles.primaryBtn}
+            >
+              {loading ? "Making cards..." : "Make cards"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLoadOfflineSample}
+              className={styles.secondaryBtn}
+            >
+              Load sample
+            </button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".txt,text/plain"
+              onChange={handleTxtUpload}
+              className={styles.hiddenFile}
+              aria-label="Upload a .txt lesson note"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className={styles.outlineBtn}
+            >
+              <UploadIcon size={16} />
+              <span>Upload .txt</span>
+            </button>
+          </div>
+
+          <div className={styles.sampleBar}>
+            <span className={styles.sampleBarLabel}>Quick sample:</span>
+            <div className={styles.sampleChips}>
+              {SAMPLE_NOTES.map((sample) => (
+                <button
+                  key={sample.id}
+                  type="button"
+                  onClick={() => handleFillSampleNote(sample.id)}
+                  className={styles.sampleChip}
+                >
+                  {sample.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.noteMetaRow}>
+            <p className={styles.privacyHint}>
+              Use sample notes only (no pupil details). Cards use only what is in your note.
+            </p>
+            <span className={styles.charCount}>{note.length} chars</span>
+          </div>
+        </form>
+      </section>
+
+      {cards.length > 0 && (
+        <section className={styles.results} aria-labelledby="cards-heading">
+          <div className={styles.resultsBar}>
+            <div>
+              <h2 id="cards-heading" className={styles.h2}>
+                Lesson cards ({cards.length})
+              </h2>
+              <p className={styles.reviewStatus}>
+                Teacher check: <strong>{approvedCount} of {cards.length} approved</strong>
+                {modelUsed ? ` · Source: ${modelUsed}` : ""}
+              </p>
+            </div>
+
+            <div className={styles.resultsActions}>
+              {approvedCount < cards.length && (
+                <button
+                  type="button"
+                  onClick={handleApproveAll}
+                  className={styles.outlineBtn}
+                >
+                  Approve all
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsPresenting(true)}
                 className={styles.secondaryBtn}
               >
-                Load sample
+                <MonitorIcon size={16} />
+                <span>Present</span>
               </button>
-
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".txt,text/plain"
-                onChange={handleTxtUpload}
-                className={styles.hiddenFile}
-                aria-label="Upload a .txt lesson note"
-              />
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className={styles.outlineBtn}
+                onClick={() => window.print()}
+                className={styles.navyBtn}
               >
-                <UploadIcon size={16} />
-                <span>Upload .txt</span>
+                <PrinterIcon size={16} />
+                <span>Print cards</span>
               </button>
             </div>
-          </form>
+          </div>
+
+          <CardGrid
+            cards={cards}
+            generationKey={generationKey}
+            onUpdateCard={handleUpdateCard}
+            onToggleApprove={handleToggleApprove}
+          />
         </section>
+      )}
+    </>
+  );
 
-        {cards.length > 0 && (
-          <section className={styles.results} aria-labelledby="cards-heading">
-            <div className={styles.resultsBar}>
-              <div>
-                <h2 id="cards-heading" className={styles.h2}>
-                  Lesson cards ({cards.length})
-                </h2>
-                <p className={styles.reviewStatus}>
-                  Teacher check: <strong>{approvedCount} of {cards.length} approved</strong>
-                  {modelUsed ? ` · Source: ${modelUsed}` : ""}
-                </p>
-              </div>
-
-              <div className={styles.resultsActions}>
-                {approvedCount < cards.length && (
-                  <button
-                    type="button"
-                    onClick={handleApproveAll}
-                    className={styles.outlineBtn}
-                  >
-                    Approve all
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setIsPresenting(true)}
-                  className={styles.secondaryBtn}
-                >
-                  <MonitorIcon size={16} />
-                  <span>Present</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className={styles.navyBtn}
-                >
-                  <PrinterIcon size={16} />
-                  <span>Print cards</span>
-                </button>
-              </div>
-            </div>
-
-            <CardGrid
-              cards={cards}
-              generationKey={generationKey}
-              onUpdateCard={handleUpdateCard}
-              onToggleApprove={handleToggleApprove}
-            />
-          </section>
-        )}
-      </main>
+  return (
+    <>
+      {embedded ? (
+        <div className={`${styles.embeddedWrap} no-print`}>{workspaceContent}</div>
+      ) : (
+        <main id="main-content" className={`${styles.main} no-print`}>
+          {workspaceContent}
+        </main>
+      )}
 
       {/* Toast notification */}
       {toast && (

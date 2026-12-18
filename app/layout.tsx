@@ -20,9 +20,9 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
 
-const title = "VisualLearn: turn lesson notes into picture cards";
+const title = "VisualLearn: Turn lesson notes into picture cards.";
 const description =
-  "Paste a teacher's lesson note and get simple picture cards to project or print. Built for Nigerian classrooms, no pupil phones needed.";
+  "Paste or upload a note. Get cards to project or print. Pupils need no phone.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

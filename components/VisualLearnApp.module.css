@@ -3,10 +3,17 @@
   width: 100%;
   max-width: 1160px;
   margin: 0 auto;
-  padding: 36px 24px 64px;
+  padding: 28px 24px 64px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
+}
+
+.embeddedWrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
 }
 
 @keyframes heroFadeIn {
@@ -66,30 +73,31 @@
 .workspace {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 22px;
-  padding: clamp(20px, 3vw, 32px);
+  border-radius: 20px;
+  padding: clamp(14px, 2.5vw, 26px);
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
 
 .selectors {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
+  min-width: 0;
 }
 
 .labelText {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -97,19 +105,19 @@
 .select,
 .textarea {
   width: 100%;
-  padding: 11px 14px;
+  padding: 9px 12px;
   border-radius: 12px;
   border: 1px solid var(--border-strong);
   background-color: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: 15.5px;
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 
 .textarea {
   resize: vertical;
-  min-height: 136px;
-  line-height: 1.55;
+  min-height: 84px;
+  line-height: 1.5;
 }
 
 .sampleBar {
@@ -475,8 +483,8 @@
 
 @media (max-width: 640px) {
   .main {
-    padding: 24px 16px 48px;
-    gap: 22px;
+    padding: 18px 16px 40px;
+    gap: 18px;
   }
 
   .actionRow,
@@ -489,6 +497,8 @@
   .navyBtn,
   .outlineBtn {
     flex: 1 1 auto;
+    padding: 10px 14px;
+    font-size: 14.5px;
   }
 }
 

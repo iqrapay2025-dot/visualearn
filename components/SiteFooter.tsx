@@ -8,16 +8,10 @@ export function SiteFooter() {
     <footer className={`${styles.footer} no-print`}>
       <div className={styles.inner}>
         <div className={styles.topRow}>
-          <div className={styles.brandCol}>
-            <Link href="/" className={`${styles.brand} vl-brand-link`}>
-              <Logo className={styles.logo} decorative />
-              <Wordmark className={styles.wordmark} />
-            </Link>
-            <p className={styles.tagline}>
-              Turn teacher lesson notes into simple classroom picture cards—project on one
-              screen or print on A4.
-            </p>
-          </div>
+          <Link href="/" className={`${styles.brand} vl-brand-link`}>
+            <Logo className={styles.logo} decorative />
+            <Wordmark className={styles.wordmark} />
+          </Link>
 
           <nav className={styles.linksCol} aria-label="Footer navigation">
             <Link href="/">Home</Link>
@@ -28,7 +22,10 @@ export function SiteFooter() {
         </div>
 
         <div className={styles.bottomRow}>
-          <p>Cards are drafts made by AI from your note.</p>
+          <p>
+            Cards are drafts made by AI from your material. Teacher to check. Your files are
+            not saved.
+          </p>
           <p>Built at the Kwara AI Summit 2.0 AI Hackathon</p>
         </div>
       </div>

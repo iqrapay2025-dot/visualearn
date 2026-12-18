@@ -77,3 +77,26 @@
   - Added hover lifts, card-fan spread on hover, arrow nudges, CardGrid inline-edit slide-in, toast slide-out transitions (`toastOut`), `overflow-x: clip` in `app/globals.css`, `min(..., 100%)` responsive grid tracks, and narrow-phone `PresentMode` control polish.
 - **Verification:** `npm run typecheck`, `npm run lint`, `npm test` (7/7), and `npm run build` all exited `0`.
 - **Status:** Live on `http://localhost:3000` for Jumah to test animations and mobile/tablet/desktop screens before Vercel deploy.
+
+## Section 24 Copy & Tool-First Home Update
+- **Human request:** Put the working tool first on `/` (note box + "Make cards" visible without scrolling on phone and laptop), add Section 24 copy ("How it works", "Why not just use a chatbot?", verified "Features", and updated footer) under 150 words outside the tool, sync title/meta/OG/JSON-LD, test every listed feature, verify on phone width, and leave a `JUMAH:` line.
+- **What changed:**
+  - Updated `app/layout.tsx`, `app/opengraph-image.tsx`, and `components/SiteFooter.tsx` to match Section 24 title, sub line, and footer wording (`"Cards are drafts made by AI from your material. Teacher to check. Your files are not saved."` + `"Built at the Kwara AI Summit 2.0 AI Hackathon"`).
+  - Updated `components/VisualLearnApp.tsx` + `VisualLearnApp.module.css` (`embedded` mode, compact above-the-fold layout) and `app/page.tsx` + `app/home.module.css` so the tool sits first and Section 24 copy sits below it (`139` words total outside the tool). Updated `app/about/page.tsx` to remove comparison wording.
+  - Fixed `components/PresentMode.tsx` + `PresentMode.module.css` (switched to `createPortal(..., document.body)`, `height: 100dvh`, `z-index: 100`) and removed `transform` from `heroFadeIn` in `app/home.module.css` after phone browser testing caught fixed-overlay clipping inside the animated hero wrapper.
+- **Removed from Features list (and why):**
+  - PDF, DOCX, PPTX, and photo OCR uploads — not built yet (only `.txt` upload and paste work now).
+  - Custom/school/ministry templates and template upload — not built yet.
+  - `.pptx` slide download and PDF file download — not built yet (browser A4 print works now).
+  - Yoruba/Hausa/Igbo language line, ARASAAC pictograms, and Gemini TTS read-aloud — optional Phase 2 items, not built yet.
+- **Tests & verification (real results):**
+  - `npm run typecheck`: exit 0.
+  - `npm run lint`: exit 0.
+  - `npm test` (`vitest run`): 7/7 tests passed (`tests/validate.test.ts`).
+  - `npm run build`: exit 0 (routes `/`, `/studio`, `/samples`, `/about`, `/api/cards`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`).
+  - Live routes on `http://localhost:3000`: `/`, `/studio`, `/samples`, `/about`, `/opengraph-image` all HTTP 200; `POST /api/cards` (Sample 1) returned HTTP 200 in `8688ms` (`gemini-3.5-flash-lite`, `4` cards, `0` dropped).
+  - Phone-width browser check (`375x667` on `http://localhost:3000/`):
+    - Above-the-fold before scrolling: `<textarea>` bottom `413.4px` (`<= 667`), `"Make cards"` button bottom `469.4px` (`<= 667`), zero horizontal overflow (`360px` content width + `15px` scrollbar).
+    - `"Load sample"` rendered 4 cards; `"Edit"` + `"Save"` updated card #1; `"Approved"` updated status (`1 of 4 approved`).
+    - `"Present"` (after portal fix): `<dialog>` filled `360x667.3px` at `(0, 0)`, `"Exit"` (`y: 57.25..102.04`) and `"Next"` (`y: 607.33..651.33`) both visible on screen, `"Next"` advanced to `Card 2 of 4`, `"Exit"` closed cleanly.
+- **JUMAH:** Please review `/` on phone and laptop at `http://localhost:3000`, confirm the Section 24 copy and Features list, and let me know if we can deploy to Vercel.
