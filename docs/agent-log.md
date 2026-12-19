@@ -390,3 +390,12 @@
   - `POST http://localhost:3000/api/tts` (`"Welcome to VisualLearn."`, `en`): dropped from **`374,000` bytes** (with spoken preamble) to **`89,840` bytes** (pure speech only, `HTTP 200 | Provider=gemini`).
   - `npm run typecheck`, `npm run lint`, and `npm test` (`6` files, `26/26` passed) all exited `0`.
 - **JUMAH:** Run `git push` and `npx vercel login; npx vercel --prod --yes --archive=tgz` before **13:20** so live Read Aloud and Teacher Guide voices match local!
+
+---
+
+## Checkpoint 16 — Background Audio Prefetch for Instant Read Aloud
+- **What Changed:**
+  - Added `prefetchSpeech(text, language)` and in-flight request deduplication (`inflightPrefetch`) in `lib/ttsClient.ts` so clicking **Read aloud** either plays immediately from `clientBytesCache` or awaits the already-running prefetch instead of starting a second request.
+  - Wired `prefetchSpeech` into `components/PresentMode.tsx` and `components/TeacherTour.tsx` to quietly warm the **current and next** card/step audio whenever the dialog opens or advances.
+- **Verification Results:** `npm run typecheck`, `npm run lint`, and `npm test` (`6` files, `26/26` passed) all exited `0`.
+- **JUMAH:** Push (`git push`) and redeploy Vercel (`npx vercel login; npx vercel --prod --yes --archive=tgz`) before **13:20**!

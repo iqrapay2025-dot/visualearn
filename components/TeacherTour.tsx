@@ -11,7 +11,7 @@ import React, {
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
-import { speakText, stopSpeaking } from "@/lib/ttsClient";
+import { prefetchSpeech, speakText, stopSpeaking } from "@/lib/ttsClient";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -253,6 +253,16 @@ export function TeacherTour() {
   useEffect(() => {
     return () => stopSpeech();
   }, [stopSpeech]);
+
+  // Quietly prefetch the current and next tour step so Read aloud starts immediately
+  useEffect(() => {
+    if (!tourOpen || !currentStep) return;
+    prefetchSpeech(`${currentStep.title}. ${currentStep.body}`, locale);
+    const nextStep = steps[stepIndex + 1];
+    if (nextStep) {
+      prefetchSpeech(`${nextStep.title}. ${nextStep.body}`, locale);
+    }
+  }, [tourOpen, currentStep, steps, stepIndex, locale]);
 
   function handleSpeak() {
     if (voiceState !== "idle") {

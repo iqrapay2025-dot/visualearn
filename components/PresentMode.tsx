@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "@/components/LanguageProvider";
-import { speakText, stopSpeaking } from "@/lib/ttsClient";
+import { prefetchSpeech, speakText, stopSpeaking } from "@/lib/ttsClient";
 import type { CardType, LessonCard } from "@/lib/validate";
 import {
   ArrowLeftIcon,
@@ -74,6 +74,19 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
   }, [goNext, goPrev, handleClose]);
 
   const card = cards[index];
+
+  // Quietly prefetch the current and next card audio so Read aloud starts immediately
+  useEffect(() => {
+    const active = cards[index];
+    if (active) {
+      prefetchSpeech(`${active.title}. ${active.text}`, locale);
+    }
+    const next = cards[index + 1];
+    if (next) {
+      prefetchSpeech(`${next.title}. ${next.text}`, locale);
+    }
+  }, [cards, index, locale]);
+
   if (!card || typeof document === "undefined") return null;
 
   const badgeByType: Record<CardType, string> = {

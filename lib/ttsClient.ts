@@ -9,6 +9,46 @@ let requestNonce = 0;
 
 // Cache raw WAV bytes so each replay can safely copy/decode without detached buffers
 const clientBytesCache = new Map<string, ArrayBuffer>();
+const inflightPrefetch = new Map<string, Promise<ArrayBuffer | null>>();
+
+function storeCachedBytes(cacheKey: string, buf: ArrayBuffer): void {
+  if (clientBytesCache.size >= 30) {
+    const firstKey = clientBytesCache.keys().next().value;
+    if (firstKey) clientBytesCache.delete(firstKey);
+  }
+  clientBytesCache.set(cacheKey, buf);
+}
+
+/**
+ * Quietly warms the browser audio cache for the current or upcoming card/step
+ * so tapping "Read aloud" plays right away instead of waiting for synthesis.
+ */
+export function prefetchSpeech(text: string, language: Locale): void {
+  if (typeof window === "undefined") return;
+  const cleanText = text.trim().slice(0, 600);
+  if (!cleanText) return;
+
+  const cacheKey = `${language}:${cleanText}`;
+  if (clientBytesCache.has(cacheKey) || inflightPrefetch.has(cacheKey)) return;
+
+  const task = fetch("/api/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: cleanText, language }),
+  })
+    .then(async (res) => {
+      if (!res.ok) return null;
+      const buf = await res.arrayBuffer();
+      storeCachedBytes(cacheKey, buf);
+      return buf;
+    })
+    .catch(() => null)
+    .finally(() => {
+      inflightPrefetch.delete(cacheKey);
+    });
+
+  inflightPrefetch.set(cacheKey, task);
+}
 
 function getOrUnlockAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -169,6 +209,15 @@ export async function speakText(params: {
   const cacheKey = `${language}:${cleanText}`;
   let wavBytes = clientBytesCache.get(cacheKey);
 
+  if (!wavBytes && inflightPrefetch.has(cacheKey)) {
+    onLoading?.();
+    const pending = await inflightPrefetch.get(cacheKey);
+    if (myNonce !== requestNonce) return;
+    if (pending) {
+      wavBytes = pending;
+    }
+  }
+
   if (!wavBytes) {
     onLoading?.();
     const controller = new AbortController();
@@ -189,12 +238,7 @@ export async function speakText(params: {
       const buf = await res.arrayBuffer();
       if (myNonce !== requestNonce || controller.signal.aborted) return;
       wavBytes = buf;
-
-      if (clientBytesCache.size >= 30) {
-        const firstKey = clientBytesCache.keys().next().value;
-        if (firstKey) clientBytesCache.delete(firstKey);
-      }
-      clientBytesCache.set(cacheKey, wavBytes);
+      storeCachedBytes(cacheKey, wavBytes);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         return;
