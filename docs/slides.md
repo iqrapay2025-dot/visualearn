@@ -14,10 +14,10 @@
 ---
 
 ## Slide 2 · The Solution (Why VisualLearn)
-- **Zero prompting:** Pick Class level (`Primary 1-3` to `SSS 1-3`), Subject (14 NERDC-aligned choices), paste text or upload **PDF, DOCX, PPTX, TXT, or photo** (`<= 10 MB`, never saved).
+- **Zero prompting:** Paste text or upload **PDF, DOCX, PPTX, TXT, or photo** (`<= 10 MB`, never saved). AI auto-detects the **subject** and **class level** (13 Nigerian school subjects + custom input); edit anytime if needed.
 - **Long-note Outline Check:** Notes `>= 300` words split cleanly into editable sections and key points before card generation.
 - **Grounded & Teacher-Checked:** Every card carries a verbatim `source_quote` checked against the note on the server (ungrounded points and prompt injections dropped automatically) and stays **Check before use** until approved.
-- **Inclusive by Default:** **English, Yorùbá, Igbo, and Hausa** UI + AI output + Gemini **Read aloud** (`audio/wav`), plus an interactive **"Hello teacher!"** step-by-step guide.
+- **Inclusive by Default:** **English, Yorùbá, Igbo, and Hausa** UI + AI output + **9jaLingo** & Gemini **Read aloud** (`audio/wav`), plus an interactive **"Hello teacher!"** step-by-step guide.
 
 ---
 
@@ -29,8 +29,8 @@
 3. **Teach Anywhere (Zero Pupil Phones):**
    - **Present** full-screen on a shared projector/laptop with **Read aloud**.
    - **Print cards** — crisp 4-card-per-A4 sheet with zero UI chrome.
-   - **Download `.pptx`** — offline PowerPoint deck ready for low-data classrooms.
-   - **Load sample** — works 100% offline in the browser.
+   - **Download `.pptx`** — visual PowerPoint deck matching the web cards and icons, ready for low-data classrooms.
+   - **Load sample** — built-in sample works offline with zero API calls once loaded.
 
 ---
 
@@ -42,7 +42,7 @@
   - Verified Gemini models (`gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-3.8-flash-lite-tts`) first instead of guessing.
   - Traced `logo-original.jpg` with `potrace`, compared side by side, removed broken external link and cluttered 3D emojis.
   - Separated landing overview (`/`) with classroom photography from `/studio`, upgraded dropdowns, added long-note point selection, guided onboarding, Yorùbá/Igbo/Hausa translation, and fixed browser `AudioContext` speech unlock after QA testing.
-- **Automated Quality Gate:** `tsc --noEmit`, ESLint, `next build`, and **23/23 Vitest unit tests** passing alongside real Desktop + Mobile browser QA passes.
+- **Automated Quality Gate:** `tsc --noEmit`, ESLint, `next build`, and **26/26 Vitest unit tests** passing alongside real Desktop + Mobile browser QA passes.
 
 ---
 

@@ -318,3 +318,14 @@
   - Verified `/studio` in headless browser at `1280x800`: confirmed clean layout, AI subject detection on `"Fractions..."` (`Mathematics`, `classLevel: null`), custom edits (`Custom Applied Math` / `Year 8 Custom`), and 0 console/page errors.
   - Note: `npx vercel --prod --yes --archive=tgz` returned `"Not authorized"` (Vercel CLI login token expired).
 - **JUMAH:** Run `npx vercel login` then `npx vercel --prod --yes --archive=tgz` (and `git push`) so `https://visualearn-sigma.vercel.app/studio` gets these Studio updates.
+
+---
+
+## Checkpoint 10 — Judge & AI-Screener Audit Fixes (Priority 1 + Priority 2)
+- **What Changed:**
+  - **Docs & Submission Parity:** Updated `docs/submission.md`, `README.md`, `docs/slides.md`, and `docs/pitch.md` with the real GitHub URL (`https://github.com/iqrapay2025-dot/visualearn`), live demo URL (`https://visualearn-sigma.vercel.app/`), demo recording link, full **9jaLingo** API disclosure (`NAIJALINGO_API_KEY` + `adeola_yo`/`adaeze_ig`/`aisha_ha`), `/api/detect` documentation, updated test count (`26` tests across `6` files), `"13 subjects + custom"` wording, accurate offline-sample phrasing, and fixed `unpdf` version typo.
+  - **Dependencies & Security:** Uninstalled unused `@google/genai` (removed 36 packages), added baseline security headers in `next.config.ts` (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`), and sanitized raw upstream error messages in `app/api/cards/route.ts` and `app/api/tts/route.ts`.
+  - **i18n, Print Consistency & Shared-Device Privacy:** Localized all new Studio strings across `en`, `yo`, `ig`, and `ha` in `lib/i18n.ts`; added `<CardVisualIcon />` inside A4 print cards in `components/VisualLearnApp.tsx` (Web = PPTX = Print); added a **`Clear note`** button that also removes `localStorage` state, plus clearer `"saved only in this browser"` privacy copy.
+- **Verification Results:**
+  - `npm run typecheck`, `npm run lint`, `npm test` (`6` files, `26/26` passed), and `npm run build` all exited `0`.
+- **JUMAH:** Run `npx vercel login; npx vercel --prod --yes --archive=tgz` and `git push` so production matches `master` before submitting on the hackathon portal by **13:20 today**. *(Remember to rotate the 9jaLingo key shared in chat after judging.)*

@@ -257,8 +257,10 @@ export async function POST(req: NextRequest) {
         "X-TTS-Provider": audio.provider,
       },
     });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Could not generate voice audio.";
-    return NextResponse.json({ error: message }, { status: 503 });
+  } catch {
+    return NextResponse.json(
+      { error: "Could not generate voice audio right now. Please try again." },
+      { status: 503 }
+    );
   }
 }

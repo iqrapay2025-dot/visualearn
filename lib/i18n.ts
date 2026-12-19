@@ -125,6 +125,20 @@ export interface Translations {
     loadSampleBtn: string;
     uploadFilesBtn: string;
     hideUploadBtn: string;
+    clearUploadBtn: string;
+    clearNoteBtn: string;
+    subjectAndClassTitle: string;
+    detectFromNoteBtn: string;
+    checkingNoteBtn: string;
+    cardStyleLabel: string;
+    changeStyleBtn: string;
+    subjectPlaceholder: string;
+    levelPlaceholder: string;
+    detectedByAiHint: string;
+    suggestedFromNoteHint: string;
+    subjectNotFoundHint: string;
+    classFoundHint: string;
+    classMissingHint: string;
     quickSampleLabel: string;
     privacyHint: string;
     wordSingular: string;
@@ -345,9 +359,23 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       loadSampleBtn: "Load sample",
       uploadFilesBtn: "Upload files",
       hideUploadBtn: "Hide upload",
+      clearUploadBtn: "Clear upload",
+      clearNoteBtn: "Clear note",
+      subjectAndClassTitle: "Subject & class",
+      detectFromNoteBtn: "Detect from note",
+      checkingNoteBtn: "Checking note…",
+      cardStyleLabel: "Card style:",
+      changeStyleBtn: "Change style",
+      subjectPlaceholder: "Type or choose a subject",
+      levelPlaceholder: "e.g. Primary 4 or JSS 2",
+      detectedByAiHint: "Detected by AI — type to change if wrong.",
+      suggestedFromNoteHint: "Suggested from note — type to change if wrong.",
+      subjectNotFoundHint: "Could not tell the subject — type it here.",
+      classFoundHint: "Found in your note — edit if needed.",
+      classMissingHint: "Class not stated in file — type the class it is for (e.g. Primary 4).",
       quickSampleLabel: "Quick sample:",
       privacyHint:
-        "Use sample notes only (no pupil details). Cards use only what is in your note.",
+        "Use sample notes only (no pupil details). Cards use only your note; saved only in this browser.",
       wordSingular: "word",
       wordPlural: "words",
       longNoteTag: "Long note: outline step first",
@@ -645,9 +673,23 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       loadSampleBtn: "Gbé àpẹẹrẹ",
       uploadFilesBtn: "Gbé fáìlì sókè",
       hideUploadBtn: "Pa ìgbésókè mọ́",
+      clearUploadBtn: "Yọ fáìlì kúrò",
+      clearNoteBtn: "Pa àkọsílẹ̀ rẹ́",
+      subjectAndClassTitle: "Ẹ̀kọ́ àti kíláàsì",
+      detectFromNoteBtn: "Ṣàwárí láti àkọsílẹ̀",
+      checkingNoteBtn: "Ń yẹ àkọsílẹ̀ wò…",
+      cardStyleLabel: "Ìrísí káàdì:",
+      changeStyleBtn: "Yí ìrísí padà",
+      subjectPlaceholder: "Tẹ̀ tàbí yan ẹ̀kọ́",
+      levelPlaceholder: "àpẹẹrẹ: Primary 4 tàbí JSS 2",
+      detectedByAiHint: "AI ló rí i — tẹ̀ láti yí padà bí kò bá tọ́.",
+      suggestedFromNoteHint: "Á dábàá láti àkọsílẹ̀ — yí padà bí kò bá tọ́.",
+      subjectNotFoundHint: "A kò rí ẹ̀kọ́ náà — tẹ̀ ẹ́ síbí.",
+      classFoundHint: "A rí i nínú àkọsílẹ̀ rẹ — ṣàtúnṣe bí ó bá yẹ.",
+      classMissingHint: "Kò sí kíláàsì nínú fáìlì — tẹ kíláàsì tó wà fún (àpẹẹrẹ: Primary 4).",
       quickSampleLabel: "Àpẹẹrẹ kíákíá:",
       privacyHint:
-        "Lo àkọsílẹ̀ àpẹẹrẹ nìkan (má lo àlàyé akẹ́kọ̀ọ́). Àwọn káàdì lo ohun tó wà nínú àkọsílẹ̀ rẹ nìkan.",
+        "Lo àkọsílẹ̀ àpẹẹrẹ nìkan (má lo àlàyé akẹ́kọ̀ọ́). A kò fi pamọ́ sórí sáfà; ó wà ní búráúsà yìí nìkan.",
       wordSingular: "ọ̀rọ̀",
       wordPlural: "ọ̀rọ̀",
       longNoteTag: "Àkọsílẹ̀ gígùn: yan kókó lákọ̀ọ́kọ́",
@@ -945,9 +987,23 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       loadSampleBtn: "Tinye nlereanya",
       uploadFilesBtn: "Bulite faịlụ",
       hideUploadBtn: "Zoo ebe nbulite",
+      clearUploadBtn: "Wepụ faịlụ",
+      clearNoteBtn: "Kpochapụ ndetu",
+      subjectAndClassTitle: "Isiokwu na klaasị",
+      detectFromNoteBtn: "Chọpụta site na ndetu",
+      checkingNoteBtn: "Na-enyocha ndetu…",
+      cardStyleLabel: "Ụdị kaadị:",
+      changeStyleBtn: "Gbanwee ụdị",
+      subjectPlaceholder: "Dee ma ọ bụ họrọ isiokwu",
+      levelPlaceholder: "dịka Primary 4 ma ọ bụ JSS 2",
+      detectedByAiHint: "AI chọpụtara ya — dee iji gbanwee ma ọ bụrụ na ezighị ezi.",
+      suggestedFromNoteHint: "Atụpụtara site na ndetu — gbanwee ma ọ bụrụ na ọ dị mkpa.",
+      subjectNotFoundHint: "Enweghị ike ịchọpụta isiokwu — dee ya ebe a.",
+      classFoundHint: "Achọtara na ndetu gị — dezie ma ọ bụrụ na ọ dị mkpa.",
+      classMissingHint: "Edoghị klaasị na faịlụ — dee klaasị ọ bụ maka ya (dịka Primary 4).",
       quickSampleLabel: "Nlereanya ngwa ngwa:",
       privacyHint:
-        "Jiri naanị ihe ndetu nlereanya (etinyeghị aha ụmụ akwụkwọ). Kaadị na-eji naanị ihe dị n'ime ndetu gị.",
+        "Jiri naanị ihe ndetu nlereanya (etinyeghị aha ụmụ akwụkwọ). A na-echekwa ya naanị na braụza a.",
       wordSingular: "okwu",
       wordPlural: "okwu",
       longNoteTag: "Ndetu ogologo: buru ụzọ họrọ isi ihe",
@@ -1245,9 +1301,23 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       loadSampleBtn: "Saka misali",
       uploadFilesBtn: "Ɗora fayiloli",
       hideUploadBtn: "Ɓoye wurin ɗorawa",
+      clearUploadBtn: "Cire fayil",
+      clearNoteBtn: "Share bayani",
+      subjectAndClassTitle: "Darasi da aji",
+      detectFromNoteBtn: "Gano daga bayani",
+      checkingNoteBtn: "Ana duba bayani…",
+      cardStyleLabel: "Salon kati:",
+      changeStyleBtn: "Canja salo",
+      subjectPlaceholder: "Rubuta ko zaɓi darasi",
+      levelPlaceholder: "misali: Primary 4 ko JSS 2",
+      detectedByAiHint: "AI ya gano — rubuta don canzawa idan ba daidai ba ne.",
+      suggestedFromNoteHint: "An ba da shawara daga bayani — canza idan ya dace.",
+      subjectNotFoundHint: "Ba a gano darasin ba — rubuta shi a nan.",
+      classFoundHint: "An samo a cikin bayanin ku — gyara idan ya dace.",
+      classMissingHint: "Ba a bayyana aji a fayil ɗin ba — rubuta ajin (misali: Primary 4).",
       quickSampleLabel: "Misali mai sauri:",
       privacyHint:
-        "Yi amfani da bayanan misali kaɗai (babu bayanan ɗalibai). Katuna suna amfani da abin da ke cikin bayanin ku ne kawai.",
+        "Yi amfani da bayanan misali kaɗai (babu bayanan ɗalibai). Ana ajiyewa ne kawai a wannan burauzar.",
       wordSingular: "kalma",
       wordPlural: "kalmomi",
       longNoteTag: "Dogon bayani: zaɓi muhimman maki tukuna",

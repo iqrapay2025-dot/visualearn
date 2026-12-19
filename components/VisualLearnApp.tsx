@@ -9,6 +9,7 @@ import { TemplatePicker } from "@/components/TemplatePicker";
 import { UploadBox } from "@/components/UploadBox";
 import {
   BookOpenIcon,
+  CardVisualIcon,
   CloseIcon,
   LayersIcon,
   MonitorIcon,
@@ -83,8 +84,12 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
   const [showUploads, setShowUploads] = useState(false);
   const [hasUploadedFile, setHasUploadedFile] = useState(false);
   const [detectingMeta, setDetectingMeta] = useState(false);
-  const [subjectHint, setSubjectHint] = useState<{ tone: "ai" | "neutral"; text: string } | null>(null);
-  const [levelHint, setLevelHint] = useState<{ tone: "ai" | "warn"; text: string } | null>(null);
+  const [subjectHint, setSubjectHint] = useState<{
+    kind: "ai" | "heuristic" | "missing";
+  } | null>(null);
+  const [levelHint, setLevelHint] = useState<{
+    kind: "found" | "missing";
+  } | null>(null);
   const [subjectTouchedByUser, setSubjectTouchedByUser] = useState(false);
   const [levelTouchedByUser, setLevelTouchedByUser] = useState(false);
   const lastDetectedTextRef = useRef<string>("");
@@ -197,33 +202,20 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
       setSubject(detected.subject);
       setSubjectTouchedByUser(false);
       setSubjectHint({
-        tone: "ai",
-        text:
-          detected.source === "ai"
-            ? "Detected by AI — type to change if wrong."
-            : "Suggested from note — type to change if wrong.",
+        kind: detected.source === "ai" ? "ai" : "heuristic",
       });
     } else if (sourceKind === "upload") {
-      setSubjectHint({
-        tone: "neutral",
-        text: "Could not tell the subject — type it here.",
-      });
+      setSubjectHint({ kind: "missing" });
     }
 
     if (detected.classDetected && detected.classLevel) {
       setLevel(detected.classLevel);
       setLevelTouchedByUser(false);
-      setLevelHint({
-        tone: "ai",
-        text: "Found in your note — edit if needed.",
-      });
+      setLevelHint({ kind: "found" });
     } else if (sourceKind === "upload") {
       setLevel("");
       setLevelTouchedByUser(false);
-      setLevelHint({
-        tone: "warn",
-        text: "Class not stated in file — type the class it is for (e.g. Primary 4).",
-      });
+      setLevelHint({ kind: "missing" });
       window.setTimeout(() => {
         levelInputRef.current?.focus();
       }, 150);
@@ -250,20 +242,13 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
           if (data.detected.subject) {
             setSubject(data.detected.subject);
             setSubjectHint({
-              tone: "ai",
-              text:
-                data.detected.source === "ai"
-                  ? "Detected by AI — type to change if wrong."
-                  : "Suggested from note — type to change if wrong.",
+              kind: data.detected.source === "ai" ? "ai" : "heuristic",
             });
           }
         }
         if ((force || !levelTouchedByUser) && data.detected.classDetected && data.detected.classLevel) {
           setLevel(data.detected.classLevel);
-          setLevelHint({
-            tone: "ai",
-            text: "Found in your note — edit if needed.",
-          });
+          setLevelHint({ kind: "found" });
         }
       }
     } catch {
@@ -350,6 +335,28 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     setLevelHint(null);
     if (!level.trim()) setLevel("Primary 4-6");
     showInfoToast("Upload cleared. Template options are back if you need them.");
+  }
+
+  function handleClearNote() {
+    setNote("");
+    setCards([]);
+    setOutlineSections(null);
+    setSelectedPointIds(new Set());
+    setOutlineLowPointNotice(null);
+    setCardLowPointNotice(null);
+    setHasUploadedFile(false);
+    setShowUploads(false);
+    setSectionNames(undefined);
+    setSubjectHint(null);
+    setLevelHint(null);
+    setModelUsed(null);
+    lastDetectedTextRef.current = "";
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    showInfoToast("Cleared note and cards from this browser.");
   }
 
   const selectedTemplate = useMemo(
@@ -584,13 +591,22 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
               </label>
 
               <div className={styles.stepHeaderActions}>
+                {note.trim().length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearNote}
+                    className={styles.clearUploadBtn}
+                  >
+                    {t.studio.clearNoteBtn}
+                  </button>
+                )}
                 {hasUploadedFile && (
                   <button
                     type="button"
                     onClick={handleClearUpload}
                     className={styles.clearUploadBtn}
                   >
-                    Clear upload
+                    {t.studio.clearUploadBtn}
                   </button>
                 )}
                 <button
@@ -677,7 +693,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
             <div className={styles.stepHeader}>
               <span className={styles.stepLabel}>
                 <span className={styles.stepNum}>2</span>
-                <span>Subject &amp; class</span>
+                <span>{t.studio.subjectAndClassTitle}</span>
               </span>
               {note.trim().length >= 20 && (
                 <button
@@ -686,7 +702,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                   disabled={detectingMeta}
                   className={styles.detectLinkBtn}
                 >
-                  {detectingMeta ? "Checking note…" : "Detect from note"}
+                  {detectingMeta ? t.studio.checkingNoteBtn : t.studio.detectFromNoteBtn}
                 </button>
               )}
             </div>
@@ -707,7 +723,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                     setSubjectTouchedByUser(true);
                     setSubjectHint(null);
                   }}
-                  placeholder="Type or choose a subject"
+                  placeholder={t.studio.subjectPlaceholder}
                   maxLength={80}
                   className={styles.textInput}
                 />
@@ -719,10 +735,14 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                 {subjectHint && (
                   <p
                     className={
-                      subjectHint.tone === "ai" ? styles.hintAi : styles.hintNeutral
+                      subjectHint.kind === "missing" ? styles.hintNeutral : styles.hintAi
                     }
                   >
-                    {subjectHint.text}
+                    {subjectHint.kind === "ai"
+                      ? t.studio.detectedByAiHint
+                      : subjectHint.kind === "heuristic"
+                        ? t.studio.suggestedFromNoteHint
+                        : t.studio.subjectNotFoundHint}
                   </p>
                 )}
               </div>
@@ -745,10 +765,10 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                       setLevelHint(null);
                     }
                   }}
-                  placeholder="e.g. Primary 4 or JSS 2"
+                  placeholder={t.studio.levelPlaceholder}
                   maxLength={40}
                   className={`${styles.textInput} ${
-                    levelHint?.tone === "warn" && !level.trim() ? styles.textInputWarn : ""
+                    levelHint?.kind === "missing" && !level.trim() ? styles.textInputWarn : ""
                   }`}
                 />
                 <datalist id="studio-level-options">
@@ -759,10 +779,12 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                 {levelHint && (
                   <p
                     className={
-                      levelHint.tone === "warn" ? styles.hintWarn : styles.hintAi
+                      levelHint.kind === "missing" ? styles.hintWarn : styles.hintAi
                     }
                   >
-                    {levelHint.text}
+                    {levelHint.kind === "missing"
+                      ? t.studio.classMissingHint
+                      : t.studio.classFoundHint}
                   </p>
                 )}
               </div>
@@ -774,9 +796,9 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
             <details className={styles.templateDisclosure} data-tour="studio-template">
               <summary className={styles.templateSummary}>
                 <span>
-                  Card style: <strong>{selectedTemplate.name}</strong>
+                  {t.studio.cardStyleLabel} <strong>{selectedTemplate.name}</strong>
                 </span>
-                <span className={styles.templateSummaryAction}>Change style</span>
+                <span className={styles.templateSummaryAction}>{t.studio.changeStyleBtn}</span>
               </summary>
               <div className={styles.templateBody}>
                 <TemplatePicker
@@ -992,6 +1014,14 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                         {subject.trim()} · {level.trim()} · #{pageIndex * 4 + cardIdx + 1}
                       </span>
                     </header>
+                    <div className={styles.printIconWrap}>
+                      <CardVisualIcon
+                        type={card.type}
+                        title={card.title}
+                        iconKey={card.emoji}
+                        size={36}
+                      />
+                    </div>
                     <h3 className={styles.printTitle}>{card.title}</h3>
                     <p className={styles.printText}>{card.text}</p>
                     <p className={styles.printQuote}>

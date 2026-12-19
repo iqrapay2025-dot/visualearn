@@ -131,10 +131,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const message =
-      err instanceof Error
-        ? err.message
-        : "Something went wrong generating cards. Please try again.";
-    return NextResponse.json({ error: message }, { status: 502 });
+    return NextResponse.json(
+      { error: "Something went wrong generating cards. Please try again." },
+      { status: 502 }
+    );
   }
 }
