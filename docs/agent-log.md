@@ -348,3 +348,15 @@
     - Card edit (`What Plants Need (Edited)`), `Approve all` (`3 of 3 approved`), `Present` + `Read aloud` (`POST /api/tts` HTTP `200`), `.pptx` download (`129,260` bytes), `Clear note`, and zero 3D/Unicode emojis all passed.
     - Mobile (`390x844`) on `/` and `/studio`: `0` overflowing elements.
 - **JUMAH:** Run `git push` and `npx vercel login; npx vercel --prod --yes --archive=tgz`, then submit before **13:20 today**.
+
+---
+
+## Checkpoint 12 — Bento Pitch Deck (`docs/slides.pdf`) & Kinetic Demo Video v2 (`docs/visualearn-demo.mp4`)
+- **8-Slide Editorial Bento Pitch Deck (`docs/slides.pdf` & `docs/slides.md`):**
+  - Redesigned as an 8-slide 16:9 deck (`1440x810`, `4,677,650 bytes` / `4.46 MB`) matching Jumah's uploaded bento-grid reference layout in VisualLearn brand colours (`#14274E`, `#F26C4F`, `#FFC93C`, `#135E29`, `#FFFBEA`, `#F6F8FC`) and `Lexend`/`Nunito` fonts with real classroom photos, text-only event attribution (`"Built at the Kwara AI Summit 2.0 AI Hackathon"`), and zero summit/partner logos or 3D emojis.
+  - Tailored to an **8-minute live pitch** (timed index, SS3 English 6-page live case study, 2-step Studio, 6 guardrails, 9jaLingo + 4 modes, engineering & 26/26 QA, and Kwara pilot ask).
+- **Kinetic Bright-Canvas Demo Video (`docs/visualearn-demo.mp4`):**
+  - Rendered 8 bright 1920x1080 frames modeled after Jumah's two reference product-launch videos (airy radial canvas, bold typography, floating Studio input card, `0–100%` loader card, flat-icon verified cards, 9jaLingo voice card, `Web = PPTX = Print` trio, and clean end card).
+  - Encoded with smooth `zoompan` push-ins and `0.6s` `xfade` cross-fade transitions (`1920x1080`, H.264 `yuv420p`, `30 fps`, `+faststart`), mixed with the deep male `Charon` voiceover and Jumah's uploaded nasheed (`volume=0.14`, fade-in/out, AAC `192k`).
+  - Final output: **`13,861,472 bytes` (`13.22 MB`)**, **`107.4s` (`1m 47s`)** — strictly under the 2-minute limit.
+- **JUMAH:** Review the updated `docs/slides.pdf` and `docs/visualearn-demo.mp4`, replace the older copies in Google Drive if desired, run `git push` and `npx vercel login; npx vercel --prod --yes --archive=tgz`, and submit before **13:20 today**.
