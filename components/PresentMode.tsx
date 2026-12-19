@@ -75,15 +75,12 @@ export function PresentMode({ cards, subject, level, onClose }: PresentModeProps
 
   const card = cards[index];
 
-  // Quietly prefetch the current and next card audio so Read aloud starts immediately
+  // Only prefetch English current card on open; skip YO/IG/HA prefetch to preserve 9jaLingo & Gemini TTS quotas
   useEffect(() => {
+    if (locale !== "en") return;
     const active = cards[index];
     if (active) {
       prefetchSpeech(`${active.title}. ${active.text}`, locale);
-    }
-    const next = cards[index + 1];
-    if (next) {
-      prefetchSpeech(`${next.title}. ${next.text}`, locale);
     }
   }, [cards, index, locale]);
 

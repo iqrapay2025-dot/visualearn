@@ -254,15 +254,11 @@ export function TeacherTour() {
     return () => stopSpeech();
   }, [stopSpeech]);
 
-  // Quietly prefetch the current and next tour step so Read aloud starts immediately
+  // Only prefetch current English tour step; skip YO/IG/HA prefetch to preserve 9jaLingo & Gemini TTS quotas
   useEffect(() => {
-    if (!tourOpen || !currentStep) return;
+    if (!tourOpen || !currentStep || locale !== "en") return;
     prefetchSpeech(`${currentStep.title}. ${currentStep.body}`, locale);
-    const nextStep = steps[stepIndex + 1];
-    if (nextStep) {
-      prefetchSpeech(`${nextStep.title}. ${nextStep.body}`, locale);
-    }
-  }, [tourOpen, currentStep, steps, stepIndex, locale]);
+  }, [tourOpen, currentStep, locale]);
 
   function handleSpeak() {
     if (voiceState !== "idle") {

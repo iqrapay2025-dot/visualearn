@@ -26,6 +26,7 @@ interface CachedAudio {
 }
 
 const ttsCache = new Map<string, CachedAudio>();
+let naijaLingoCooldownUntil = 0;
 
 function getClientIp(req: NextRequest): string {
   const forwarded = req.headers.get("x-forwarded-for");
@@ -94,6 +95,10 @@ async function requestNaijaLingoTts(
 
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
+    if (res.status === 429) {
+      // Avoid hammering 9jaLingo while Starter/rate-limit window is cooling down
+      naijaLingoCooldownUntil = Date.now() + 5 * 60_000;
+    }
     throw new Error(`9jaLingo TTS HTTP ${res.status}: ${errText.slice(0, 140)}`);
   }
 
@@ -215,7 +220,11 @@ export async function POST(req: NextRequest) {
 
   try {
     let audio: CachedAudio | undefined;
-    if (NAIJALINGO_VOICE[language] && naijaLingoKey) {
+    if (
+      NAIJALINGO_VOICE[language] &&
+      naijaLingoKey &&
+      Date.now() >= naijaLingoCooldownUntil
+    ) {
       try {
         audio = await requestNaijaLingoTts(naijaLingoKey, text, language);
       } catch {
@@ -234,7 +243,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    if (ttsCache.size >= 40) {
+    if (ttsCache.size >= 120) {
       const oldestKey = ttsCache.keys().next().value;
       if (oldestKey) ttsCache.delete(oldestKey);
     }

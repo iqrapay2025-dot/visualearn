@@ -399,3 +399,13 @@
   - Wired `prefetchSpeech` into `components/PresentMode.tsx` and `components/TeacherTour.tsx` to quietly warm the **current and next** card/step audio whenever the dialog opens or advances.
 - **Verification Results:** `npm run typecheck`, `npm run lint`, and `npm test` (`6` files, `26/26` passed) all exited `0`.
 - **JUMAH:** Push (`git push`) and redeploy Vercel (`npx vercel login; npx vercel --prod --yes --archive=tgz`) before **13:20**!
+
+---
+
+## Checkpoint 17 — 9jaLingo 429 Cooldown & Quota-Safe Prefetch
+- **Root Cause Found:** Direct HTTP probe confirmed 9jaLingo Starter plan returns `429 STARTER_RATE_LIMIT_EXCEEDED` (**5 TTS requests/hour**, resets ~`13:41` WAT), and multi-card prefetching triggered concurrent free-tier Gemini TTS `429` bursts.
+- **Fix Applied:**
+  - Added a 5-minute `naijaLingoCooldownUntil` guard in `app/api/tts/route.ts` on `429` so requests immediately fall through to Gemini TTS without waiting, and increased `ttsCache` cap from `40` to `120`.
+  - Restricted background `prefetchSpeech` in `components/PresentMode.tsx` and `components/TeacherTour.tsx` to the **current English** card/step only so Yorùbá, Igbo, and Hausa quotas are preserved strictly for explicit clicks.
+- **Verification Results:** `npm run typecheck`, `npm run lint`, and `npm test` (`6` files, `26/26` passed) all exited `0`.
+- **JUMAH:** Run `git push` and `npx vercel login; npx vercel --prod --yes --archive=tgz` before **13:20**! *(For your live pitch, upgrade 9jaLingo from Starter or rely on Gemini fallback until the hourly window resets at `13:41`.)*
