@@ -98,6 +98,9 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
   const [exportingPptx, setExportingPptx] = useState(false);
   const [loading, setLoading] = useState(false);
   const [outlineLoading, setOutlineLoading] = useState(false);
+  const [progressValue, setProgressValue] = useState(0);
+  const [progressMode, setProgressMode] = useState<"cards" | "outline" | null>(null);
+  const [progressFinishing, setProgressFinishing] = useState(false);
   const [outlineSections, setOutlineSections] = useState<OutlineSection[] | null>(null);
   const [selectedPointIds, setSelectedPointIds] = useState<Set<string>>(() => new Set());
   const [outlineLowPointNotice, setOutlineLowPointNotice] = useState<string | null>(null);
@@ -258,6 +261,43 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     }
   }
 
+  // Smooth teacher-friendly progress counter (0% -> 94% while waiting, 100% when finished)
+  const isBusy = loading || outlineLoading;
+  useEffect(() => {
+    if (!isBusy) return;
+    const interval = window.setInterval(() => {
+      setProgressValue((prev) => {
+        if (prev >= 94) return 94;
+        const step = prev < 35 ? 7 : prev < 70 ? 5 : prev < 85 ? 2 : 1;
+        return Math.min(94, prev + step);
+      });
+    }, 280);
+
+    return () => window.clearInterval(interval);
+  }, [isBusy]);
+
+  function startProgress(mode: "cards" | "outline") {
+    setProgressMode(mode);
+    setProgressFinishing(false);
+    setProgressValue(8);
+  }
+
+  function finishProgress(succeeded: boolean) {
+    if (!succeeded) {
+      setProgressMode(null);
+      setProgressFinishing(false);
+      setProgressValue(0);
+      return;
+    }
+    setProgressValue(100);
+    setProgressFinishing(true);
+    window.setTimeout(() => {
+      setProgressMode(null);
+      setProgressFinishing(false);
+      setProgressValue(0);
+    }, 900);
+  }
+
   // Gently auto-detect subject/class when a teacher pastes a lesson note
   useEffect(() => {
     if (hasUploadedFile) return;
@@ -390,6 +430,8 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     if (!validateBeforeRequest()) return;
 
     setOutlineLoading(true);
+    startProgress("outline");
+    let outlineOk = false;
     try {
       const res = await fetch("/api/outline", {
         method: "POST",
@@ -436,6 +478,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
       setOutlineSections(data.sections);
       setSelectedPointIds(nextSelected);
       setOutlineLowPointNotice(data.lowPointNotice || null);
+      outlineOk = true;
       showInfoToast(
         `${data.totalPoints ?? nextSelected.size} points found, ${nextSelected.size} selected.`
       );
@@ -445,6 +488,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
       );
     } finally {
       setOutlineLoading(false);
+      finishProgress(outlineOk);
     }
   }
 
@@ -454,6 +498,8 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     if (!validateBeforeRequest()) return;
 
     setLoading(true);
+    startProgress("cards");
+    let cardsOk = false;
     try {
       const res = await fetch("/api/cards", {
         method: "POST",
@@ -490,6 +536,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
       setModelUsed(data.modelUsed || null);
       setCardLowPointNotice(data.lowPointNotice || null);
       setGenerationKey((k) => k + 1);
+      cardsOk = true;
 
       if (data.fallbackOffline && data.warning) {
         setErrorMsg(data.warning);
@@ -510,6 +557,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
       );
     } finally {
       setLoading(false);
+      finishProgress(cardsOk);
     }
   }
 
@@ -864,6 +912,43 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
               </button>
             )}
           </div>
+
+          {progressMode && (
+            <div
+              className={`${styles.progressCard} ${
+                progressFinishing ? styles.progressCardDone : ""
+              }`}
+              role="status"
+              aria-live="polite"
+            >
+              <div className={styles.progressTop}>
+                <span className={styles.progressLabel}>
+                  {progressValue >= 100
+                    ? t.studio.progressDone
+                    : progressValue < 30
+                      ? t.studio.progressReadingNote
+                      : progressValue < 68
+                        ? progressMode === "outline"
+                          ? t.studio.progressFindingPoints
+                          : t.studio.progressMakingCards
+                        : t.studio.progressCheckingQuotes}
+                </span>
+                <span className={styles.progressPercent}>{progressValue}%</span>
+              </div>
+              <div
+                className={styles.progressTrack}
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progressValue}
+              >
+                <div
+                  className={styles.progressFill}
+                  style={{ width: `${progressValue}%` }}
+                />
+              </div>
+            </div>
+          )}
 
           <p className={styles.privacyHint}>{t.studio.privacyHint}</p>
         </form>

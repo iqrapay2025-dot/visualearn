@@ -139,6 +139,11 @@ export interface Translations {
     subjectNotFoundHint: string;
     classFoundHint: string;
     classMissingHint: string;
+    progressReadingNote: string;
+    progressFindingPoints: string;
+    progressMakingCards: string;
+    progressCheckingQuotes: string;
+    progressDone: string;
     quickSampleLabel: string;
     privacyHint: string;
     wordSingular: string;
@@ -373,6 +378,11 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       subjectNotFoundHint: "Could not tell the subject — type it here.",
       classFoundHint: "Found in your note — edit if needed.",
       classMissingHint: "Class not stated in file — type the class it is for (e.g. Primary 4).",
+      progressReadingNote: "Reading your lesson note…",
+      progressFindingPoints: "Finding the important points…",
+      progressMakingCards: "Making your picture cards…",
+      progressCheckingQuotes: "Checking every quote against your note…",
+      progressDone: "Done! Ready to review.",
       quickSampleLabel: "Quick sample:",
       privacyHint:
         "Use sample notes only (no pupil details). Cards use only your note; saved only in this browser.",
@@ -687,6 +697,11 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       subjectNotFoundHint: "A kò rí ẹ̀kọ́ náà — tẹ̀ ẹ́ síbí.",
       classFoundHint: "A rí i nínú àkọsílẹ̀ rẹ — ṣàtúnṣe bí ó bá yẹ.",
       classMissingHint: "Kò sí kíláàsì nínú fáìlì — tẹ kíláàsì tó wà fún (àpẹẹrẹ: Primary 4).",
+      progressReadingNote: "Ń ka àkọsílẹ̀ ẹ̀kọ́ rẹ…",
+      progressFindingPoints: "Ń wá àwọn kókó pàtàkì…",
+      progressMakingCards: "Ń ṣe àwọn káàdì àwòrán rẹ…",
+      progressCheckingQuotes: "Ń yẹ gbogbo ọ̀rọ̀ wò nínú àkọsílẹ̀…",
+      progressDone: "Ó ti parí! Ó ṣetán fún àyẹ̀wò.",
       quickSampleLabel: "Àpẹẹrẹ kíákíá:",
       privacyHint:
         "Lo àkọsílẹ̀ àpẹẹrẹ nìkan (má lo àlàyé akẹ́kọ̀ọ́). A kò fi pamọ́ sórí sáfà; ó wà ní búráúsà yìí nìkan.",
@@ -1001,6 +1016,11 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       subjectNotFoundHint: "Enweghị ike ịchọpụta isiokwu — dee ya ebe a.",
       classFoundHint: "Achọtara na ndetu gị — dezie ma ọ bụrụ na ọ dị mkpa.",
       classMissingHint: "Edoghị klaasị na faịlụ — dee klaasị ọ bụ maka ya (dịka Primary 4).",
+      progressReadingNote: "Na-agụ ndetu nkuzi gị…",
+      progressFindingPoints: "Na-achọ isi ihe ndị dị mkpa…",
+      progressMakingCards: "Na-emepụta kaadị eserese gị…",
+      progressCheckingQuotes: "Na-enyocha okwu ọ bụla na ndetu gị…",
+      progressDone: "Emechaala! Dị njikere maka nyocha.",
       quickSampleLabel: "Nlereanya ngwa ngwa:",
       privacyHint:
         "Jiri naanị ihe ndetu nlereanya (etinyeghị aha ụmụ akwụkwọ). A na-echekwa ya naanị na braụza a.",
@@ -1315,6 +1335,11 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       subjectNotFoundHint: "Ba a gano darasin ba — rubuta shi a nan.",
       classFoundHint: "An samo a cikin bayanin ku — gyara idan ya dace.",
       classMissingHint: "Ba a bayyana aji a fayil ɗin ba — rubuta ajin (misali: Primary 4).",
+      progressReadingNote: "Ana karanta bayanin darasin ku…",
+      progressFindingPoints: "Ana gano muhimman bayanai…",
+      progressMakingCards: "Ana ƙirƙirar katunan hotunan ku…",
+      progressCheckingQuotes: "Ana duba kowane zance da bayanin ku…",
+      progressDone: "An gama! A shirye don dubawa.",
       quickSampleLabel: "Misali mai sauri:",
       privacyHint:
         "Yi amfani da bayanan misali kaɗai (babu bayanan ɗalibai). Ana ajiyewa ne kawai a wannan burauzar.",
