@@ -370,3 +370,13 @@
   - Locked every `zoompan` clip's exact duration and `0.5s` `xfade` offset to its corresponding voiceover clip, mixed with Jumah's uploaded nasheed (`volume=0.14`, fade-in `1.5s`, fade-out `3.0s`).
 - **Final Output:** `docs/visualearn-demo.mp4` — **`113.10s` (`1m 53s` <= 2 min)**, **`12,951,546 bytes` (`12.35 MB`)**, `1920x1080`, `30 fps`, H.264 + AAC `192 kbps`.
 - **JUMAH:** Preview the synced `docs/visualearn-demo.mp4`, upload to Google Drive if replacing the old video, push to GitHub (`git push`), deploy Vercel (`npx vercel login; npx vercel --prod --yes --archive=tgz`), and submit before **13:20 today**.
+
+---
+
+## Checkpoint 14 — Fixed Repeated TTS Prefix & Natural-Pace Demo Video (`83.40s`)
+- **Root Cause Caught by Human Review:** Earlier Gemini TTS calls included a spoken-style instruction prefix, causing Gemini `Charon` to read the instruction aloud before every scene (~17–21s per clip), and `atempo=1.40` rushed the narration.
+- **Fix Applied:** Re-synthesized all 8 scenes sending **pure script text only** (`voiceName: "Charon"`), removed speedup (`1.0x` natural speaking pace), applied edge-only silence trimming (`areverse` trick) + `0.5s` pauses, and frame-locked each `zoompan` clip + `0.5s` `xfade` transition to its exact scene duration with Jumah's uploaded nasheed (`volume=0.14`).
+- **Final Verified Output (`docs/visualearn-demo.mp4`):**
+  - `Scene 1: 9.99s` · `Scene 2: 11.54s` · `Scene 3: 11.62s` · `Scene 4: 7.95s` · `Scene 5: 10.53s` · `Scene 6: 11.14s` · `Scene 7: 8.43s` · `Scene 8: 11.89s`.
+  - Total duration: **`83.40s` (`1m 23s` <= 2 min)** · Size: **`10,978,502 bytes` (`10.47 MB`)** · `1920x1080` `30 fps` H.264 + AAC `192 kbps`.
+- **JUMAH:** Play `docs/visualearn-demo.mp4`, upload to Google Drive, run `git push` and `npx vercel login; npx vercel --prod --yes --archive=tgz`, and submit before **13:20 today**.
