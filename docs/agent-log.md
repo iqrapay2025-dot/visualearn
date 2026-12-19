@@ -380,3 +380,13 @@
   - `Scene 1: 9.99s` · `Scene 2: 11.54s` · `Scene 3: 11.62s` · `Scene 4: 7.95s` · `Scene 5: 10.53s` · `Scene 6: 11.14s` · `Scene 7: 8.43s` · `Scene 8: 11.89s`.
   - Total duration: **`83.40s` (`1m 23s` <= 2 min)** · Size: **`10,978,502 bytes` (`10.47 MB`)** · `1920x1080` `30 fps` H.264 + AAC `192 kbps`.
 - **JUMAH:** Play `docs/visualearn-demo.mp4`, upload to Google Drive, run `git push` and `npx vercel login; npx vercel --prod --yes --archive=tgz`, and submit before **13:20 today**.
+
+---
+
+## Checkpoint 15 — Removed Spoken TTS Instruction Prefix in `/api/tts`
+- **Root Cause Caught by Human QA:** `app/api/tts/route.ts` prepended `LANG_SPEECH_PROMPT` (`"Speak warmly and clearly in Nigerian English at a steady teaching pace:\n"`) to Gemini TTS requests, causing Read Aloud and the Teacher Guide voice to read that instruction aloud before every line.
+- **Fix Applied:** Removed `LANG_SPEECH_PROMPT` and sent pure `text` directly to Gemini TTS (`gemini-3.8-flash-lite-tts` / `gemini-3.8-flash-tts`).
+- **Verification Results (Real Observed Outputs):**
+  - `POST http://localhost:3000/api/tts` (`"Welcome to VisualLearn."`, `en`): dropped from **`374,000` bytes** (with spoken preamble) to **`89,840` bytes** (pure speech only, `HTTP 200 | Provider=gemini`).
+  - `npm run typecheck`, `npm run lint`, and `npm test` (`6` files, `26/26` passed) all exited `0`.
+- **JUMAH:** Run `git push` and `npx vercel login; npx vercel --prod --yes --archive=tgz` before **13:20** so live Read Aloud and Teacher Guide voices match local!

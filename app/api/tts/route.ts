@@ -19,13 +19,6 @@ const TtsRequestSchema = z.object({
   language: z.enum(LOCALES).default("en"),
 });
 
-const LANG_SPEECH_PROMPT: Record<Locale, string> = {
-  en: "Speak warmly and clearly in Nigerian English at a steady teaching pace",
-  yo: "Speak warmly and clearly in natural Yorùbá with proper Yorùbá tones and pronunciation",
-  ig: "Speak warmly and clearly in natural Igbo with proper Igbo tones and pronunciation",
-  ha: "Speak warmly and clearly in natural Hausa with proper Hausa pronunciation",
-};
-
 interface CachedAudio {
   bytes: Uint8Array;
   mimeType: string;
@@ -119,11 +112,9 @@ async function requestNaijaLingoTts(
 async function requestGeminiTts(
   apiKey: string,
   model: string,
-  text: string,
-  language: Locale
+  text: string
 ): Promise<CachedAudio> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-  const prompt = `${LANG_SPEECH_PROMPT[language]}:\n${text}`;
 
   const res = await fetch(url, {
     method: "POST",
@@ -132,7 +123,7 @@ async function requestGeminiTts(
       "x-goog-api-key": apiKey,
     },
     body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      contents: [{ role: "user", parts: [{ text }] }],
       generationConfig: {
         responseModalities: ["AUDIO"],
         speechConfig: {
@@ -237,9 +228,9 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "TTS unavailable: fallback key missing." }, { status: 500 });
       }
       try {
-        audio = await requestGeminiTts(geminiKey, PRIMARY_TTS_MODEL, text, language);
+        audio = await requestGeminiTts(geminiKey, PRIMARY_TTS_MODEL, text);
       } catch {
-        audio = await requestGeminiTts(geminiKey, FALLBACK_TTS_MODEL, text, language);
+        audio = await requestGeminiTts(geminiKey, FALLBACK_TTS_MODEL, text);
       }
     }
 
