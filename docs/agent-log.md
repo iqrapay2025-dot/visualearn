@@ -294,3 +294,27 @@
   - Deployed to Vercel production (`https://visualearn-sigma.vercel.app`, `dpl_736nKG5SMX83ZoHEAhTgLtgThpRU`, `READY`).
   - Verified live in headless browser on `https://visualearn-sigma.vercel.app/studio`: generated 3 `"Basic Science and Technology"` cards, clicked `"Download .pptx"`, downloaded `visuallearn-basic-science-and-technology-cards.pptx` (`129,275` bytes) with 0 console/page errors, and inspected the archive to confirm 4 slides plus 4 embedded PNG assets (`ppt/media/image-1-1.png` through `image-4-1.png`).
 - **JUMAH:** Download a `.pptx` deck from `https://visualearn-sigma.vercel.app/studio` and open it in PowerPoint or Google Slides to confirm the cards and icons match your screen, then run `git push` to sync GitHub.
+
+---
+
+## Checkpoint 9 — AI Subject/Class Detection, Template Hide on Upload & Decluttered Studio
+- **What Changed:**
+  - **AI Subject & Class Detection (`lib/detectMetadata.ts`, `lib/gemini.ts`, `app/api/detect/route.ts`, `app/api/extract/route.ts`):**
+    - Added `detectMetadataFromGemini` (plus regex/keyword fallback `detectMetadataHeuristic`) to identify the subject and check whether a class level is explicitly written in the note.
+    - Wired detection into `POST /api/extract` (runs on upload) and added `POST /api/detect` (runs on paste or `"Detect from note"` click).
+  - **Editable Subject & Class Level (`lib/validate.ts`, `lib/outline.ts`, `components/VisualLearnApp.tsx`):**
+    - Relaxed `CardRequestSchema` and `OutlineRequestSchema` so teacher-typed custom subjects and class levels are accepted end-to-end.
+    - Replaced fixed dropdowns with editable text inputs + `<datalist>` suggestions (`#studio-subject-options`, `#studio-level-options`).
+    - When an uploaded file does NOT state a class level, clears the Class level input, focuses it, and shows an amber prompt: `"Class not stated in file — type the class it is for (e.g. Primary 4)."`
+  - **Template Hidden on Upload & Decluttered Studio (`components/UploadBox.tsx`, `components/VisualLearnApp.tsx`, `components/VisualLearnApp.module.css`):**
+    - Hid the Template section completely whenever a teacher uploads a file (with a `"Clear upload"` button to restore it).
+    - Redesigned `/studio` into a calm, centered 2-step card (`1 Lesson note` with top-right `Upload files`, `2 Subject & class` with top-right `Detect from note`, collapsed `Card style` bar before upload, clean action row).
+    - Added unit tests in `tests/detectMetadata.test.ts` and dark-mode contrast rules for AI/warning hints.
+- **Verification Results (Real Observed Outputs):**
+  - `npm run typecheck`, `npm run lint`, `npm test` (`6` files, `26/26` passed), and `npm run build` all exited `0`.
+  - Live local `POST http://localhost:3000/api/detect`:
+    - Road safety note with `"Class: Primary 4"` -> `{"subject":"Civic Education","classLevel":"Primary 4","classDetected":true,"source":"ai"}`.
+    - Plants note with no class -> `{"subject":"Basic Science and Technology","classLevel":null,"classDetected":false,"source":"ai"}`.
+  - Verified `/studio` in headless browser at `1280x800`: confirmed clean layout, AI subject detection on `"Fractions..."` (`Mathematics`, `classLevel: null`), custom edits (`Custom Applied Math` / `Year 8 Custom`), and 0 console/page errors.
+  - Note: `npx vercel --prod --yes --archive=tgz` returned `"Not authorized"` (Vercel CLI login token expired).
+- **JUMAH:** Run `npx vercel login` then `npx vercel --prod --yes --archive=tgz` (and `git push`) so `https://visualearn-sigma.vercel.app/studio` gets these Studio updates.

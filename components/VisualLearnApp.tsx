@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CardGrid } from "@/components/CardGrid";
-import { CustomSelect, type CustomSelectOption } from "@/components/CustomSelect";
 import { useLanguage } from "@/components/LanguageProvider";
 import { OutlineSelector } from "@/components/OutlineSelector";
 import { PresentMode } from "@/components/PresentMode";
@@ -10,13 +9,13 @@ import { TemplatePicker } from "@/components/TemplatePicker";
 import { UploadBox } from "@/components/UploadBox";
 import {
   BookOpenIcon,
-  CardVisualIcon,
   CloseIcon,
   LayersIcon,
   MonitorIcon,
   PrinterIcon,
   UploadIcon,
 } from "@/components/Icons";
+import type { NoteMetadataResult } from "@/lib/detectMetadata";
 import {
   countNoteWords,
   SHORT_NOTE_WORD_THRESHOLD,
@@ -31,29 +30,33 @@ import {
 } from "@/lib/templates";
 import { downloadCardsAsPptx } from "@/lib/exportPptx";
 import {
-  LEVELS,
   OFFLINE_SAMPLE_CARDS,
   SAMPLE_NOTES,
   SUBJECTS,
-  type LevelOption,
-  type SubjectOption,
 } from "@/lib/constants";
 import type { LessonCard, SelectedPoint } from "@/lib/validate";
 import styles from "./VisualLearnApp.module.css";
 
 const STORAGE_KEY = "visuallearn:last-session:v1";
 
-const LEVEL_OPTIONS: CustomSelectOption[] = [
-  { value: "Primary 1-3", label: "Primary 1-3", description: "Ages 6–8" },
-  { value: "Primary 4-6", label: "Primary 4-6", description: "Ages 9–11" },
-  { value: "JSS 1-3", label: "JSS 1-3", description: "Junior Secondary" },
-  { value: "SSS 1-3", label: "SSS 1-3", description: "Senior Secondary" },
+const LEVEL_SUGGESTIONS = [
+  "Primary 1-3",
+  "Primary 4-6",
+  "Primary 1",
+  "Primary 2",
+  "Primary 3",
+  "Primary 4",
+  "Primary 5",
+  "Primary 6",
+  "JSS 1-3",
+  "JSS 1",
+  "JSS 2",
+  "JSS 3",
+  "SSS 1-3",
+  "SSS 1",
+  "SSS 2",
+  "SSS 3",
 ];
-
-const SUBJECT_OPTIONS: CustomSelectOption[] = SUBJECTS.map((subj) => ({
-  value: subj,
-  label: subj,
-}));
 
 interface ToastMessage {
   id: number;
@@ -68,8 +71,8 @@ interface VisualLearnAppProps {
 
 export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnAppProps) {
   const { locale, t } = useLanguage();
-  const [level, setLevel] = useState<LevelOption>("Primary 4-6");
-  const [subject, setSubject] = useState<SubjectOption>("Civic Education");
+  const [level, setLevel] = useState<string>("Primary 4-6");
+  const [subject, setSubject] = useState<string>("Civic Education");
   const [note, setNote] = useState("");
   const [cards, setCards] = useState<LessonCard[]>([]);
   const [generationKey, setGenerationKey] = useState(0);
@@ -78,6 +81,15 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
   const [customTemplates, setCustomTemplates] = useState<LessonTemplate[]>([]);
   const [sectionNames, setSectionNames] = useState<string[] | undefined>(undefined);
   const [showUploads, setShowUploads] = useState(false);
+  const [hasUploadedFile, setHasUploadedFile] = useState(false);
+  const [detectingMeta, setDetectingMeta] = useState(false);
+  const [subjectHint, setSubjectHint] = useState<{ tone: "ai" | "neutral"; text: string } | null>(null);
+  const [levelHint, setLevelHint] = useState<{ tone: "ai" | "warn"; text: string } | null>(null);
+  const [subjectTouchedByUser, setSubjectTouchedByUser] = useState(false);
+  const [levelTouchedByUser, setLevelTouchedByUser] = useState(false);
+  const lastDetectedTextRef = useRef<string>("");
+  const levelInputRef = useRef<HTMLInputElement>(null);
+
   const [exportingPptx, setExportingPptx] = useState(false);
   const [loading, setLoading] = useState(false);
   const [outlineLoading, setOutlineLoading] = useState(false);
@@ -129,13 +141,13 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
         const saved = window.localStorage.getItem(STORAGE_KEY);
         if (!saved) return;
         const parsed = JSON.parse(saved) as {
-          level?: LevelOption;
-          subject?: SubjectOption;
+          level?: string;
+          subject?: string;
           note?: string;
           cards?: LessonCard[];
         };
-        if (parsed.level && LEVELS.includes(parsed.level)) setLevel(parsed.level);
-        if (parsed.subject && SUBJECTS.includes(parsed.subject)) setSubject(parsed.subject);
+        if (typeof parsed.level === "string" && parsed.level.trim()) setLevel(parsed.level);
+        if (typeof parsed.subject === "string" && parsed.subject.trim()) setSubject(parsed.subject);
         if (typeof parsed.note === "string") setNote(parsed.note);
         if (Array.isArray(parsed.cards) && parsed.cards.length > 0) {
           setCards(parsed.cards);
@@ -175,6 +187,104 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     };
   }, [toast]);
 
+  function applyDetectedMetadata(
+    detected: NoteMetadataResult | undefined,
+    sourceKind: "upload" | "paste"
+  ) {
+    if (!detected) return;
+
+    if (detected.subject) {
+      setSubject(detected.subject);
+      setSubjectTouchedByUser(false);
+      setSubjectHint({
+        tone: "ai",
+        text:
+          detected.source === "ai"
+            ? "Detected by AI — type to change if wrong."
+            : "Suggested from note — type to change if wrong.",
+      });
+    } else if (sourceKind === "upload") {
+      setSubjectHint({
+        tone: "neutral",
+        text: "Could not tell the subject — type it here.",
+      });
+    }
+
+    if (detected.classDetected && detected.classLevel) {
+      setLevel(detected.classLevel);
+      setLevelTouchedByUser(false);
+      setLevelHint({
+        tone: "ai",
+        text: "Found in your note — edit if needed.",
+      });
+    } else if (sourceKind === "upload") {
+      setLevel("");
+      setLevelTouchedByUser(false);
+      setLevelHint({
+        tone: "warn",
+        text: "Class not stated in file — type the class it is for (e.g. Primary 4).",
+      });
+      window.setTimeout(() => {
+        levelInputRef.current?.focus();
+      }, 150);
+    }
+  }
+
+  async function runDetectMetadata(textToCheck: string, force = false) {
+    const trimmed = textToCheck.trim();
+    if (trimmed.length < 30) return;
+    if (!force && lastDetectedTextRef.current === trimmed.slice(0, 400)) return;
+
+    lastDetectedTextRef.current = trimmed.slice(0, 400);
+    setDetectingMeta(true);
+    try {
+      const res = await fetch("/api/detect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: trimmed }),
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as { detected?: NoteMetadataResult };
+      if (data.detected) {
+        if (force || !subjectTouchedByUser) {
+          if (data.detected.subject) {
+            setSubject(data.detected.subject);
+            setSubjectHint({
+              tone: "ai",
+              text:
+                data.detected.source === "ai"
+                  ? "Detected by AI — type to change if wrong."
+                  : "Suggested from note — type to change if wrong.",
+            });
+          }
+        }
+        if ((force || !levelTouchedByUser) && data.detected.classDetected && data.detected.classLevel) {
+          setLevel(data.detected.classLevel);
+          setLevelHint({
+            tone: "ai",
+            text: "Found in your note — edit if needed.",
+          });
+        }
+      }
+    } catch {
+      // Non-blocking: teacher can always type subject/class directly
+    } finally {
+      setDetectingMeta(false);
+    }
+  }
+
+  // Gently auto-detect subject/class when a teacher pastes a lesson note
+  useEffect(() => {
+    if (hasUploadedFile) return;
+    if (note.trim().length < 40) return;
+    if (subjectTouchedByUser) return;
+    const timer = window.setTimeout(() => {
+      void runDetectMetadata(note, false);
+    }, 900);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [note, hasUploadedFile, subjectTouchedByUser]);
+
   const approvedCount = useMemo(
     () => cards.filter((c) => c.approved).length,
     [cards]
@@ -198,6 +308,11 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     setLevel(sample.level);
     setSubject(sample.subject);
     setNote(sample.note);
+    setHasUploadedFile(false);
+    setSubjectHint(null);
+    setLevelHint(null);
+    setSubjectTouchedByUser(false);
+    setLevelTouchedByUser(false);
     setCards(OFFLINE_SAMPLE_CARDS.map((c) => ({ ...c, approved: false })));
     setOutlineSections(null);
     setSelectedPointIds(new Set());
@@ -215,11 +330,26 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     setLevel(found.level);
     setSubject(found.subject);
     setNote(found.note);
+    setHasUploadedFile(false);
+    setSubjectHint(null);
+    setLevelHint(null);
+    setSubjectTouchedByUser(true);
+    setLevelTouchedByUser(true);
     setOutlineSections(null);
     setSelectedPointIds(new Set());
     setOutlineLowPointNotice(null);
     setCardLowPointNotice(null);
     setErrorMsg(null);
+  }
+
+  function handleClearUpload() {
+    setHasUploadedFile(false);
+    setShowUploads(false);
+    setSectionNames(undefined);
+    setSubjectHint(null);
+    setLevelHint(null);
+    if (!level.trim()) setLevel("Primary 4-6");
+    showInfoToast("Upload cleared. Template options are back if you need them.");
   }
 
   const selectedTemplate = useMemo(
@@ -230,14 +360,27 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
   const wordCount = useMemo(() => countNoteWords(note), [note]);
   const isLongNote = wordCount >= SHORT_NOTE_WORD_THRESHOLD;
 
+  function validateBeforeRequest(): boolean {
+    if (note.trim().length < 15) {
+      setErrorMsg("Please paste or upload at least one short paragraph of your lesson note.");
+      return false;
+    }
+    if (!level.trim()) {
+      setErrorMsg("Please type the class level this lesson is for (for example Primary 4).");
+      levelInputRef.current?.focus();
+      return false;
+    }
+    if (!subject.trim()) {
+      setErrorMsg("Please type the subject for this lesson.");
+      return false;
+    }
+    return true;
+  }
+
   async function handleFindKeyPoints() {
     setErrorMsg(null);
     setOutlineLowPointNotice(null);
-
-    if (note.trim().length < 15) {
-      setErrorMsg("Please paste or upload at least one short paragraph of your lesson note.");
-      return;
-    }
+    if (!validateBeforeRequest()) return;
 
     setOutlineLoading(true);
     try {
@@ -245,8 +388,8 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          subject,
-          level,
+          subject: subject.trim(),
+          level: level.trim(),
           note,
           language: locale,
         }),
@@ -301,11 +444,7 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
   async function generateCardsRequest(chosenPoints?: SelectedPoint[], setLabel?: string) {
     setErrorMsg(null);
     setCardLowPointNotice(null);
-
-    if (note.trim().length < 15) {
-      setErrorMsg("Please paste or upload at least one short paragraph of your lesson note.");
-      return;
-    }
+    if (!validateBeforeRequest()) return;
 
     setLoading(true);
     try {
@@ -313,8 +452,8 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          subject,
-          level,
+          subject: subject.trim(),
+          level: level.trim(),
           note,
           template: selectedTemplate,
           sectionNames: setLabel ? [setLabel] : sectionNames,
@@ -400,8 +539,8 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
     try {
       await downloadCardsAsPptx({
         cards,
-        subject,
-        level,
+        subject: subject.trim() || "Lesson",
+        level: level.trim() || "Class",
         template: selectedTemplate,
       });
       showInfoToast("PowerPoint (.pptx) downloaded.");
@@ -436,29 +575,65 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
 
       <section className={styles.workspace} aria-label="Lesson note input">
         <form onSubmit={handleMakeCards} className={styles.form}>
-          <div className={styles.selectors} data-tour="studio-selectors">
-            <CustomSelect
-              id="studio-level"
-              label={t.studio.classLevelLabel}
-              value={level}
-              options={LEVEL_OPTIONS}
-              onChange={(val) => setLevel(val as LevelOption)}
-              leadingIcon={<LayersIcon size={15} />}
-            />
+          {/* Step 1: Lesson note + upload toggle cleanly paired */}
+          <div className={styles.stepBlock} data-tour="studio-note">
+            <div className={styles.stepHeader}>
+              <label htmlFor="studio-note-input" className={styles.stepLabel}>
+                <span className={styles.stepNum}>1</span>
+                <span>{t.studio.lessonNoteLabel}</span>
+              </label>
 
-            <CustomSelect
-              id="studio-subject"
-              label={t.studio.subjectLabel}
-              value={subject}
-              options={SUBJECT_OPTIONS}
-              onChange={(val) => setSubject(val as SubjectOption)}
-              leadingIcon={<BookOpenIcon size={15} />}
-            />
-          </div>
+              <div className={styles.stepHeaderActions}>
+                {hasUploadedFile && (
+                  <button
+                    type="button"
+                    onClick={handleClearUpload}
+                    className={styles.clearUploadBtn}
+                  >
+                    Clear upload
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowUploads((v) => !v)}
+                  className={styles.uploadToggleBtn}
+                  aria-expanded={showUploads}
+                >
+                  <UploadIcon size={15} />
+                  <span>{showUploads ? t.studio.hideUploadBtn : t.studio.uploadFilesBtn}</span>
+                </button>
+              </div>
+            </div>
 
-          <label className={styles.field} data-tour="studio-note">
-            <span className={styles.labelText}>{t.studio.lessonNoteLabel}</span>
+            {showUploads && (
+              <div className={styles.uploadDrawer}>
+                <UploadBox
+                  onApplyText={(text, chosenSections, detected, isFreshUpload) => {
+                    setNote(text);
+                    setSectionNames(chosenSections);
+                    setOutlineSections(null);
+                    setSelectedPointIds(new Set());
+                    setOutlineLowPointNotice(null);
+                    setErrorMsg(null);
+                    if (isFreshUpload) {
+                      setHasUploadedFile(true);
+                      applyDetectedMetadata(detected, "upload");
+                      showInfoToast(
+                        detected?.classDetected
+                          ? "File loaded. Subject and class detected — check below."
+                          : "File loaded. Please type the class level it is for."
+                      );
+                    } else {
+                      showInfoToast("Updated text from your files.");
+                    }
+                  }}
+                  onError={setErrorMsg}
+                />
+              </div>
+            )}
+
             <textarea
+              id="studio-note-input"
               value={note}
               onChange={(e) => {
                 setNote(e.target.value);
@@ -468,11 +643,156 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                   setOutlineLowPointNotice(null);
                 }
               }}
-              rows={3}
+              rows={5}
               placeholder={t.studio.lessonNotePlaceholder}
               className={styles.textarea}
             />
-          </label>
+
+            <div className={styles.noteSubRow}>
+              <div className={styles.sampleBar}>
+                <span className={styles.sampleBarLabel}>{t.studio.quickSampleLabel}</span>
+                <div className={styles.sampleChips}>
+                  {SAMPLE_NOTES.map((sample) => (
+                    <button
+                      key={sample.id}
+                      type="button"
+                      onClick={() => handleFillSampleNote(sample.id)}
+                      className={styles.sampleChip}
+                    >
+                      {sample.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <span className={styles.charCount}>
+                {wordCount} {wordCount === 1 ? t.studio.wordSingular : t.studio.wordPlural}
+                {isLongNote ? ` · ${t.studio.longNoteTag}` : ""}
+              </span>
+            </div>
+          </div>
+
+          {/* Step 2: Editable Subject (AI-detected) & Class level */}
+          <div className={styles.stepBlock} data-tour="studio-selectors">
+            <div className={styles.stepHeader}>
+              <span className={styles.stepLabel}>
+                <span className={styles.stepNum}>2</span>
+                <span>Subject &amp; class</span>
+              </span>
+              {note.trim().length >= 20 && (
+                <button
+                  type="button"
+                  onClick={() => void runDetectMetadata(note, true)}
+                  disabled={detectingMeta}
+                  className={styles.detectLinkBtn}
+                >
+                  {detectingMeta ? "Checking note…" : "Detect from note"}
+                </button>
+              )}
+            </div>
+
+            <div className={styles.selectors}>
+              <div className={styles.field}>
+                <label htmlFor="studio-subject" className={styles.labelRow}>
+                  <BookOpenIcon size={15} />
+                  <span className={styles.labelText}>{t.studio.subjectLabel}</span>
+                </label>
+                <input
+                  id="studio-subject"
+                  type="text"
+                  list="studio-subject-options"
+                  value={subject}
+                  onChange={(e) => {
+                    setSubject(e.target.value);
+                    setSubjectTouchedByUser(true);
+                    setSubjectHint(null);
+                  }}
+                  placeholder="Type or choose a subject"
+                  maxLength={80}
+                  className={styles.textInput}
+                />
+                <datalist id="studio-subject-options">
+                  {SUBJECTS.map((subj) => (
+                    <option key={subj} value={subj} />
+                  ))}
+                </datalist>
+                {subjectHint && (
+                  <p
+                    className={
+                      subjectHint.tone === "ai" ? styles.hintAi : styles.hintNeutral
+                    }
+                  >
+                    {subjectHint.text}
+                  </p>
+                )}
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor="studio-level" className={styles.labelRow}>
+                  <LayersIcon size={15} />
+                  <span className={styles.labelText}>{t.studio.classLevelLabel}</span>
+                </label>
+                <input
+                  ref={levelInputRef}
+                  id="studio-level"
+                  type="text"
+                  list="studio-level-options"
+                  value={level}
+                  onChange={(e) => {
+                    setLevel(e.target.value);
+                    setLevelTouchedByUser(true);
+                    if (e.target.value.trim()) {
+                      setLevelHint(null);
+                    }
+                  }}
+                  placeholder="e.g. Primary 4 or JSS 2"
+                  maxLength={40}
+                  className={`${styles.textInput} ${
+                    levelHint?.tone === "warn" && !level.trim() ? styles.textInputWarn : ""
+                  }`}
+                />
+                <datalist id="studio-level-options">
+                  {LEVEL_SUGGESTIONS.map((lvl) => (
+                    <option key={lvl} value={lvl} />
+                  ))}
+                </datalist>
+                {levelHint && (
+                  <p
+                    className={
+                      levelHint.tone === "warn" ? styles.hintWarn : styles.hintAi
+                    }
+                  >
+                    {levelHint.text}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Template picker stays collapsed for simplicity and hides completely after a file upload */}
+          {!hasUploadedFile && (
+            <details className={styles.templateDisclosure} data-tour="studio-template">
+              <summary className={styles.templateSummary}>
+                <span>
+                  Card style: <strong>{selectedTemplate.name}</strong>
+                </span>
+                <span className={styles.templateSummaryAction}>Change style</span>
+              </summary>
+              <div className={styles.templateBody}>
+                <TemplatePicker
+                  selectedId={selectedTemplateId}
+                  customTemplates={customTemplates}
+                  onSelect={setSelectedTemplateId}
+                  onSaveCustom={(tpl) => {
+                    const updated = saveCustomTemplate(tpl);
+                    setCustomTemplates(updated);
+                    showInfoToast(`Saved "${tpl.name}" in your browser.`);
+                  }}
+                  onError={setErrorMsg}
+                />
+              </div>
+            </details>
+          )}
 
           {errorMsg && (
             <div className={styles.errorBanner} role="alert">
@@ -503,6 +823,14 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                   : t.studio.makeCardsBtn}
             </button>
 
+            <button
+              type="button"
+              onClick={handleLoadOfflineSample}
+              className={styles.outlineBtn}
+            >
+              {t.studio.loadSampleBtn}
+            </button>
+
             {!isLongNote && note.trim().length >= 15 && (
               <button
                 type="button"
@@ -513,79 +841,9 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
                 {outlineLoading ? t.studio.findingPointsBtn : t.studio.chooseManuallyLink}
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={handleLoadOfflineSample}
-              className={styles.secondaryBtn}
-            >
-              {t.studio.loadSampleBtn}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowUploads((v) => !v)}
-              className={styles.outlineBtn}
-              aria-expanded={showUploads}
-            >
-              <UploadIcon size={16} />
-              <span>{showUploads ? t.studio.hideUploadBtn : t.studio.uploadFilesBtn}</span>
-            </button>
           </div>
 
-          <div data-tour="studio-template">
-            <TemplatePicker
-              selectedId={selectedTemplateId}
-              customTemplates={customTemplates}
-              onSelect={setSelectedTemplateId}
-              onSaveCustom={(tpl) => {
-                const updated = saveCustomTemplate(tpl);
-                setCustomTemplates(updated);
-                showInfoToast(`Saved "${tpl.name}" in your browser.`);
-              }}
-              onError={setErrorMsg}
-            />
-          </div>
-
-          {showUploads && (
-            <UploadBox
-              onApplyText={(text, chosenSections) => {
-                setNote(text);
-                setSectionNames(chosenSections);
-                setOutlineSections(null);
-                setSelectedPointIds(new Set());
-                setOutlineLowPointNotice(null);
-                setErrorMsg(null);
-                showInfoToast("Loaded text from your files. Review and continue below.");
-              }}
-              onError={setErrorMsg}
-            />
-          )}
-
-          <div className={styles.sampleBar}>
-            <span className={styles.sampleBarLabel}>{t.studio.quickSampleLabel}</span>
-            <div className={styles.sampleChips}>
-              {SAMPLE_NOTES.map((sample) => (
-                <button
-                  key={sample.id}
-                  type="button"
-                  onClick={() => handleFillSampleNote(sample.id)}
-                  className={styles.sampleChip}
-                >
-                  {sample.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className={styles.noteMetaRow}>
-            <p className={styles.privacyHint}>{t.studio.privacyHint}</p>
-            <span className={styles.charCount}>
-              {wordCount} {wordCount === 1 ? t.studio.wordSingular : t.studio.wordPlural}
-              {isLongNote ? ` · ${t.studio.longNoteTag}` : ""} · {note.length}{" "}
-              {t.studio.charsLabel}
-            </span>
-          </div>
+          <p className={styles.privacyHint}>{t.studio.privacyHint}</p>
         </form>
       </section>
 
@@ -703,67 +961,52 @@ export function VisualLearnApp({ initialSample, embedded = false }: VisualLearnA
             type="button"
             onClick={dismissToast}
             className={styles.toastClose}
-            aria-label="Close message"
+            aria-label="Close notification"
           >
-            <CloseIcon size={16} />
+            <CloseIcon size={15} />
           </button>
         </div>
       )}
 
-      {/* Full-screen Present Mode */}
+      {/* Fullscreen Present Mode */}
       {isPresenting && cards.length > 0 && (
         <PresentMode
           cards={cards}
-          subject={subject}
-          level={level}
+          subject={subject.trim() || "Lesson"}
+          level={level.trim() || "Class"}
           onClose={() => setIsPresenting(false)}
         />
       )}
 
-      {/* Print-only A4 Layout: 4 cards per page, zero UI chrome */}
+      {/* Print-only A4 Flashcard Sheet */}
       {cards.length > 0 && (
-        <div className={`${styles.printSheet} print-only`} aria-hidden="true">
-          {printPages.map((pageCards, pageIdx) => (
-            <div key={pageIdx} className={styles.printPage}>
-              <div className={styles.printHeader}>
-                <span>
-                  <strong>VisualLearn</strong> · {subject} ({level})
-                </span>
-                <span>
-                  Page {pageIdx + 1} of {printPages.length}
-                </span>
-              </div>
+        <section className={`${styles.printSheet} print-only`} aria-hidden="true">
+          {printPages.map((pageCards, pageIndex) => (
+            <div key={pageIndex} className={styles.printPage}>
               <div className={styles.printGrid}>
-                {pageCards.map((card) => (
-                  <div key={card.id} className={styles.printCard}>
-                    <div className={styles.printCardTop}>
+                {pageCards.map((card, cardIdx) => (
+                  <article key={card.id} className={styles.printCard}>
+                    <header className={styles.printCardTop}>
                       <span className={styles.printType}>{card.type.toUpperCase()}</span>
                       <span className={styles.printStatus}>
-                        {card.approved ? "Approved" : "Check before use"}
+                        {subject.trim()} · {level.trim()} · #{pageIndex * 4 + cardIdx + 1}
                       </span>
-                    </div>
-                    <div className={styles.printIconWrap}>
-                      <CardVisualIcon
-                        type={card.type}
-                        title={card.title}
-                        iconKey={card.emoji}
-                        size={42}
-                      />
-                    </div>
-                    <div className={styles.printTitle}>{card.title}</div>
-                    <div className={styles.printText}>{card.text}</div>
-                    <div className={styles.printQuote}>
+                    </header>
+                    <h3 className={styles.printTitle}>{card.title}</h3>
+                    <p className={styles.printText}>{card.text}</p>
+                    <p className={styles.printQuote}>
                       From note: &ldquo;{card.source_quote}&rdquo;
-                    </div>
-                  </div>
+                    </p>
+                  </article>
                 ))}
               </div>
-              <div className={styles.printFooter}>
-                Draft made by AI from your material. Teacher to check.
-              </div>
+              <footer className={styles.printFooter}>
+                Draft made by AI from your material. Teacher to check. · Page {pageIndex + 1} of{" "}
+                {printPages.length}
+              </footer>
             </div>
           ))}
-        </div>
+        </section>
       )}
     </>
   );

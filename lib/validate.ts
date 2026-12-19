@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { LEVELS, SUBJECTS } from "./constants";
 import { LOCALES } from "./i18n";
 import { LessonTemplateSchema } from "./templates";
 
@@ -31,8 +30,16 @@ export const SelectedPointSchema = z.object({
 export type SelectedPoint = z.infer<typeof SelectedPointSchema>;
 
 export const CardRequestSchema = z.object({
-  subject: z.enum(SUBJECTS),
-  level: z.enum(LEVELS),
+  subject: z
+    .string()
+    .trim()
+    .min(1, "Please type the subject for this lesson.")
+    .max(80, "Subject name is too long (max 80 characters)."),
+  level: z
+    .string()
+    .trim()
+    .min(1, "Please type the class level this lesson is for.")
+    .max(40, "Class level is too long (max 40 characters)."),
   note: z
     .string()
     .trim()

@@ -2,13 +2,19 @@
 
 import React, { useRef, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
+import type { NoteMetadataResult } from "@/lib/detectMetadata";
 import type { ExtractedFileResult } from "@/lib/extract";
 import type { NoteSection } from "@/lib/sections";
 import { UploadIcon } from "@/components/Icons";
 import styles from "./UploadBox.module.css";
 
 interface UploadBoxProps {
-  onApplyText: (text: string, sectionNames?: string[]) => void;
+  onApplyText: (
+    text: string,
+    sectionNames?: string[],
+    detected?: NoteMetadataResult,
+    isFreshUpload?: boolean
+  ) => void;
   onError: (message: string) => void;
 }
 
@@ -46,6 +52,7 @@ export function UploadBox({ onApplyText, onError }: UploadBoxProps) {
         files?: ExtractedFileResult[];
         sections?: NoteSection[];
         combinedText?: string;
+        detected?: NoteMetadataResult;
         error?: string;
       };
 
@@ -61,12 +68,19 @@ export function UploadBox({ onApplyText, onError }: UploadBoxProps) {
 
       // Apply automatically if short (1 section)
       if (data.sections.length <= 1 && data.combinedText) {
-        onApplyText(data.combinedText, data.sections.map((s) => s.title));
+        onApplyText(
+          data.combinedText,
+          data.sections.map((s) => s.title),
+          data.detected,
+          true
+        );
       } else {
         const chosen = data.sections.filter((s) => initialSelected.includes(s.id));
         onApplyText(
           chosen.map((s) => s.text).join("\n\n"),
-          chosen.map((s) => s.title)
+          chosen.map((s) => s.title),
+          data.detected,
+          true
         );
       }
     } catch {

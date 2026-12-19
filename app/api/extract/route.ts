@@ -5,6 +5,7 @@ import {
   MAX_FILES_PER_REQUEST,
   type ExtractedFileResult,
 } from "@/lib/extract";
+import { detectNoteMetadata } from "@/lib/detectMetadata";
 import { splitIntoSections } from "@/lib/sections";
 
 function getClientIp(req: NextRequest): string {
@@ -68,10 +69,12 @@ export async function POST(req: NextRequest) {
 
   const combinedText = extracted.map((f) => f.text).join("\n\n").trim();
   const sections = splitIntoSections(combinedText, 1500);
+  const detected = await detectNoteMetadata(combinedText);
 
   return NextResponse.json({
     files: extracted,
     sections,
     combinedText,
+    detected,
   });
 }
