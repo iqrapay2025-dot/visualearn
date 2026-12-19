@@ -360,3 +360,13 @@
   - Encoded with smooth `zoompan` push-ins and `0.6s` `xfade` cross-fade transitions (`1920x1080`, H.264 `yuv420p`, `30 fps`, `+faststart`), mixed with the deep male `Charon` voiceover and Jumah's uploaded nasheed (`volume=0.14`, fade-in/out, AAC `192k`).
   - Final output: **`13,861,472 bytes` (`13.22 MB`)**, **`107.4s` (`1m 47s`)** — strictly under the 2-minute limit.
 - **JUMAH:** Review the updated `docs/slides.pdf` and `docs/visualearn-demo.mp4`, replace the older copies in Google Drive if desired, run `git push` and `npx vercel login; npx vercel --prod --yes --archive=tgz`, and submit before **13:20 today**.
+
+---
+
+## Checkpoint 13 — Frame-Locked 8-Scene Demo Video Sync (`docs/visualearn-demo.mp4`)
+- **What Changed:**
+  - Replaced the mismatched reused 5-scene voice track with **8 fresh scene-matched `Charon` deep male voiceovers** written 1-to-1 for `v2_scene1.png`–`v2_scene8.png`.
+  - Fixed a `silenceremove` mid-sentence truncation bug by switching to edge-only silence trimming (`areverse` trick) + `atempo=1.40` + `0.32s` end padding so every word stays intact (`VO 1: 14.39s`, `VO 2: 13.60s`, `VO 3: 15.51s`, `VO 4: 12.95s`, `VO 5: 13.93s`, `VO 6: 14.61s`, `VO 7: 12.49s`, `VO 8: 15.29s`).
+  - Locked every `zoompan` clip's exact duration and `0.5s` `xfade` offset to its corresponding voiceover clip, mixed with Jumah's uploaded nasheed (`volume=0.14`, fade-in `1.5s`, fade-out `3.0s`).
+- **Final Output:** `docs/visualearn-demo.mp4` — **`113.10s` (`1m 53s` <= 2 min)**, **`12,951,546 bytes` (`12.35 MB`)**, `1920x1080`, `30 fps`, H.264 + AAC `192 kbps`.
+- **JUMAH:** Preview the synced `docs/visualearn-demo.mp4`, upload to Google Drive if replacing the old video, push to GitHub (`git push`), deploy Vercel (`npx vercel login; npx vercel --prod --yes --archive=tgz`), and submit before **13:20 today**.
